@@ -90,6 +90,11 @@ def choose(files, question, ai=False, pid=None):
             )
         else:
             add(matches[0], line, "Trace frame")
+            for issue in matches[0]["issues"]:
+                if issue["line"] == line:
+                    for link in issue.get("related", []):
+                        if link["path"] in files:
+                            add(files[link["path"]], link["line"], "Related definition")
     if not trace:
         for path, line, kind in rank(files, question, URL, redact, pid, ai, warnings):
             add(files[path], line, kind)

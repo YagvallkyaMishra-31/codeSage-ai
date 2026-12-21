@@ -1,7 +1,7 @@
 """Single consumer for the local workspace. No working tree, hooks, or project scripts."""
 
 from .store import db, update
-from .analyze import JS, inspect_file, link, database_checks
+from .analyze import JS, inspect_file, link, database_checks, review
 import io
 import json
 import hashlib
@@ -103,7 +103,9 @@ def publish(pid, files, final):
             ),
         )
         if final:
-            partial = any(f["status"].startswith("Failed") for f in files)
+            partial = any(
+                f["status"].startswith("Failed") or f.get("limited") for f in files
+            )
             checked = sum(f["status"] == "Checked" for f in files)
             c.execute(
                 "update projects set state=?,ready=1,detail=?,done=total where id=?",
@@ -140,19 +142,21 @@ def run(row, archive=None):
                 prior
                 and prior["digest"] == f["digest"]
                 and prior["status"] == "Checked"
-                and prior.get("version") == 4
+                and prior.get("version") == 5
             ):
                 f.update(prior)
+                f["issues"] = list(f["file_issues"])
             else:
                 f["symbols"], f["imports"], f["issues"] = inspect_file(
-                    f["path"], f["source"]
+                    f["path"], f["source"], f
                 )
-                f.update(status="Checked", version=4)
+                f.update(status="Checked", version=5, file_issues=list(f["issues"]))
         except Exception as e:
             f["status"] = "Failed: " + str(e)[:180]
         update(pid, done=i)
     database_checks(files)
     link(files)
+    review(files)
     publish(pid, files, True)
 
 

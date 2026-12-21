@@ -180,6 +180,8 @@ def details(pid: int):
                 "select info from files where project=? order by path", (pid,)
             )
         ]
+        for f in p["files"]:
+            f.pop("file_issues", None)
         p["history"] = [
             dict(
                 id=r[0],

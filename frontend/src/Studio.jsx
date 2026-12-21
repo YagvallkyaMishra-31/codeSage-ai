@@ -204,6 +204,8 @@ function Workspace({ id, tab, hid, model, connect, busy, refresh }) {
   const [p, error, reload] = useLoad(path, active || !list ? 1800 : 0);
   const [err, fail] = useState("");
   const [focus, setFocus] = useState(null);
+  const [filter, setFilter] = useState("Active");
+  const [severity, setSeverity] = useState("All severities");
   const [source] = useLoad(
     focus ? path + "/source?path=" + encodeURIComponent(focus.path) : null,
   );
@@ -231,7 +233,24 @@ function Workspace({ id, tab, hid, model, connect, busy, refresh }) {
       key: [f.path, d.line, d.rule, d.title].join(":"),
     })),
   );
-  const checked = p.files.filter((f) => f.status === "Checked").length;
+  const visible = issues
+    .filter((d) => {
+      const status = p.feedback[d.key] || "Open";
+      return (
+        (filter === "All findings" ||
+          (filter === "Active"
+            ? ["Open", "Helpful"].includes(status)
+            : status === filter)) &&
+        (severity === "All severities" || severity === d.severity)
+      );
+    })
+    .sort(
+      (a, b) => Number(b.severity === "high") - Number(a.severity === "high"),
+    );
+  const limited = p.files.filter((f) => f.limited);
+  const checked = p.files.filter(
+    (f) => f.status === "Checked" && !f.limited,
+  ).length;
   const symbols = p.files.reduce((n, f) => n + f.symbols.length, 0);
   const file = p.files.find((f) => f.path === focus?.path);
   const open = (path, line = 1) => setFocus({ path, line });
@@ -332,11 +351,65 @@ function Workspace({ id, tab, hid, model, connect, busy, refresh }) {
       )}
       {tab === "Findings" && (
         <>
+          <div className="row">
+            <strong>
+              {visible.length} of {issues.length} findings
+            </strong>
+            <div className="tools">
+              <select
+                aria-label="Finding status"
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+              >
+                {[
+                  "Active",
+                  "All findings",
+                  "Open",
+                  "Helpful",
+                  "Incorrect",
+                  "Resolved",
+                ].map((s) => (
+                  <option key={s}>{s}</option>
+                ))}
+              </select>
+              <select
+                aria-label="Severity"
+                value={severity}
+                onChange={(e) => setSeverity(e.target.value)}
+              >
+                {["All severities", "high", "medium"].map((s) => (
+                  <option key={s}>{s}</option>
+                ))}
+              </select>
+            </div>
+          </div>
           <p>
-            Python syntax, selected Ruff checks, SQLite results and zero
-            divisors · JS/TS syntax and selected type errors. Review each result
-            in context.
+            Severity estimates impact. Evidence describes how the finding was
+            detected. Open related definitions to check the call or request
+            before making a change.
           </p>
+          <details>
+            <summary>What was checked?</summary>
+            <p>
+              Python checks include call signatures, discarded coroutines,
+              literal edge cases, simple return values and SQLite commits.
+              JavaScript and TypeScript checks include syntax, selected type
+              errors and literal API methods matched to Flask or FastAPI routes.
+              Dynamic calls, proxy rewrites and conditional returns may be
+              unresolved.
+            </p>
+          </details>
+          {limited.length > 0 && (
+            <p className="notice">
+              {limited.length} files require a newer Python parser. See Explorer
+              for paths.
+            </p>
+          )}
+          {!!issues.length && !visible.length && (
+            <section className="panel">
+              No findings match these filters.
+            </section>
+          )}
           {!issues.length && (
             <section className="panel">
               {p.state === "Ready"
@@ -344,11 +417,12 @@ function Workspace({ id, tab, hid, model, connect, busy, refresh }) {
                 : "No findings available yet. Check scan coverage."}
             </section>
           )}
-          {issues.map((d) => (
+          {visible.map((d) => (
             <section className="panel" key={d.key}>
               <div className="row">
                 <span className="badge warn">
                   <TriangleAlert size={14} />
+                  {d.severity && d.severity.toUpperCase() + " · "}
                   {d.level} · {d.rule}
                 </span>
                 <select
@@ -370,6 +444,14 @@ function Workspace({ id, tab, hid, model, connect, busy, refresh }) {
                 {d.path}:{d.line}
               </button>
               <p>{d.reason}</p>
+              {d.related?.map((r) => (
+                <div key={r.path + r.line} className="chain">
+                  <small>Related definition</small>
+                  <button className="link" onClick={() => open(r.path, r.line)}>
+                    {r.symbol} · {r.path}:{r.line}
+                  </button>
+                </div>
+              ))}
               <strong>Proposed fix</strong>
               <p>{d.fix}</p>
               {d.patch && (
@@ -544,7 +626,7 @@ function Explorer({ p, open }) {
               >
                 {f.path}
               </button>
-              <small>{f.status}</small>
+              <small>{f.limited || f.status}</small>
             </div>
             {f.symbols.map((s, i) => (
               <button

@@ -25,10 +25,18 @@ def finding(line, title, fix, rule, level="Likely", reason="", test=""):
     )
 
 
-def python_info(code):
+def python_info(code, path="", metadata=None):
     try:
         tree = ast.parse(code)
     except SyntaxError as exc:
+        # Do not report syntax accepted by a newer Python grammar as a defect.
+        r = ruff(code)
+        if not any(d.get("code") in ("invalid-syntax", None, "E999") for d in r):
+            if metadata is not None:
+                metadata["limited"] = (
+                    "Newer Python syntax. Structural analysis skipped."
+                )
+            return [], [], []
         return (
             [],
             [],
@@ -38,7 +46,7 @@ def python_info(code):
                     exc.msg,
                     "Correct the syntax around this statement and reparse.",
                     "syntax",
-                    "Confirmed",
+                    "Likely",
                 )
             ],
         )
@@ -92,25 +100,7 @@ def python_info(code):
                     "Exercise the zero case and assert the expected validation result.",
                 )
             )
-    exe = Path(sys.executable).parent / "ruff"
-    r = subprocess.run(
-        [
-            str(exe) if exe.exists() else "ruff",
-            "check",
-            "--isolated",
-            "--no-cache",
-            "--output-format=json",
-            "--select=F821,F823,F706,B012,B016",
-            "-",
-        ],
-        input=code,
-        text=True,
-        capture_output=True,
-        timeout=8,
-    )
-    if r.returncode not in (0, 1):
-        raise RuntimeError("Ruff unavailable")
-    for d in json.loads(r.stdout):
+    for d in ruff(code):
         tips = {
             "F821": "Check spelling and import or define the symbol before use.",
             "F823": "Initialize the local variable on every path before reading it.",
@@ -126,38 +116,20 @@ def python_info(code):
                 d["code"],
             )
         )
-    functions = {
-        n.name: n
-        for n in tree.body
-        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
-        and not n.decorator_list
-    }
+    from .checks import definitions, calls, local
+
+    issues.extend(
+        calls(tree, {k: (path, v) for k, v in definitions(tree).items()}, path)
+    )
+    issues = local(tree, issues)
     for n in ast.walk(tree):
         if (
-            not isinstance(n, ast.Call)
-            or not isinstance(n.func, ast.Name)
-            or n.func.id not in functions
+            isinstance(n, ast.Call)
+            and isinstance(n.func, ast.Attribute)
+            and n.func.attr == "compile"
+            and ast.unparse(n.func) == "re.compile"
+            and n.args
         ):
-            continue
-        fn = functions[n.func.id]
-        args = fn.args
-        if n.keywords or args.vararg or any(isinstance(a, ast.Starred) for a in n.args):
-            continue
-        maximum = len(args.args) + len(args.posonlyargs)
-        minimum = maximum - len(args.defaults)
-        if not minimum <= len(n.args) <= maximum:
-            issues.append(
-                finding(
-                    n.lineno,
-                    f"Argument count mismatch for {fn.name}",
-                    "Align the arguments with the function signature.",
-                    "arity",
-                    "Likely",
-                    f"The definition on line {fn.lineno} takes {minimum} to {maximum} positional arguments. This call supplies {len(n.args)}. Check for shadowing or reassignment.",
-                )
-            )
-    for n in ast.walk(tree):
-        if isinstance(n, ast.Call) and ast.unparse(n.func) == "re.compile" and n.args:
             expr = ast.unparse(n.args[0])
             match = re.match(r"""['"]\[['"]\s*\+\s*(\w+)\s*\+""", expr)
             if match and re.search(
@@ -177,9 +149,9 @@ def python_info(code):
     return symbols, imports, issues
 
 
-def inspect_file(path, code):
+def inspect_file(path, code, metadata=None):
     if path.endswith(".py"):
-        return python_info(code)
+        return python_info(code, path, metadata)
     r = subprocess.run(
         ["node", str(FRONT / "inspect.cjs"), path],
         input=code,
@@ -190,12 +162,19 @@ def inspect_file(path, code):
     if r.returncode:
         raise RuntimeError("TypeScript parser unavailable")
     obj = json.loads(r.stdout)
+    if metadata is not None:
+        metadata["requests"] = obj.get("requests", [])
     extra = []
-    for n, line in enumerate(code.splitlines(), 1):
+    lines = code.splitlines()
+    for n, line in enumerate(lines, 1):
         guard = re.search(r"return (\w+) !== null && !Array\.isArray\(\1\)", line)
-        if guard and re.search(
-            r"\+" + re.escape(guard[1]) + r"\b",
-            " ".join(code.splitlines()[n - 1 : n + 2]),
+        if (
+            guard
+            and n in obj.get("returns", [])
+            and re.search(
+                r"\+" + re.escape(guard[1]) + r"\b",
+                " ".join(lines[n - 1 : n + 2]),
+            )
         ):
             extra.append(
                 finding(
@@ -265,12 +244,34 @@ def database_checks(files):
             or f["status"] != "Checked"
         ):
             continue
-        if not adapters and "sqlite3.connect(" not in f["source"]:
+        if (
+            not adapters
+            and "sqlite3.connect(" not in f["source"]
+            and "aiosqlite.connect(" not in f["source"]
+        ):
             continue
         try:
             tree = ast.parse(f["source"])
         except SyntaxError:
             continue
+        sqlite_receivers = set()
+        for stmt in ast.walk(tree):
+            if not isinstance(stmt, ast.Assign) or len(stmt.targets) != 1:
+                continue
+            expr = stmt.value.value if isinstance(stmt.value, ast.Await) else stmt.value
+            if isinstance(expr, ast.Call) and ast.unparse(expr.func) in (
+                "sqlite3.connect",
+                "aiosqlite.connect",
+            ):
+                sqlite_receivers.add(ast.unparse(stmt.targets[0]))
+        from .trace import locate
+
+        targets = {
+            locate({p["path"] for p in files}, f["path"], mod)
+            for mod in f["imports"]
+            if mod
+        }
+        local_adapters = [(p, n) for p, n in adapters if p in targets or p == f["path"]]
         for node in ast.walk(tree):
             for field, stmts in ast.iter_fields(node):
                 if field not in ("body", "orelse", "finalbody") or not isinstance(
@@ -300,12 +301,18 @@ def database_checks(files):
                     ):
                         continue
                     receiver = ast.unparse(call.func.value)
+                    if receiver not in sqlite_receivers and not local_adapters:
+                        continue
+                    if not re.match(
+                        r"\s*(?:INSERT|UPDATE|DELETE|REPLACE)\b", sql.value, re.I
+                    ):
+                        continue
                     if ast.unparse(commit.value) not in (
                         receiver + ".commit()",
                         "await " + receiver + ".commit()",
                     ):
                         continue
-                    evidence = ", ".join(f"{p}:{line}" for p, line in adapters)
+                    evidence = ", ".join(f"{p}:{line}" for p, line in local_adapters)
                     f["issues"].append(
                         finding(
                             commit.lineno,
@@ -347,3 +354,57 @@ def insert_diff(f, line, statement):
     return "".join(
         difflib.unified_diff(before, after, "a/" + f["path"], "b/" + f["path"])
     )
+
+
+def review(files):
+    from .checks import cross_file
+
+    cross_file(files)
+    for f in files:
+        unique = {}
+        for d in f["issues"]:
+            d["severity"] = (
+                "high"
+                if d["rule"]
+                in {
+                    "null-flow",
+                    "null-access",
+                    "zero",
+                    "zero-flow",
+                    "syntax",
+                    "sqlite-returning",
+                    "unawaited",
+                    "index-range",
+                    "missing-key",
+                    "api-method",
+                }
+                else "medium"
+            )
+            key = (d["line"], d["rule"], d["title"])
+            unique.setdefault(key, d)
+        f["issues"] = sorted(
+            unique.values(), key=lambda d: (d["severity"] != "high", d["line"])
+        )
+
+
+def ruff(code):
+    exe = Path(sys.executable).parent / "ruff"
+    r = subprocess.run(
+        [
+            str(exe) if exe.exists() else "ruff",
+            "check",
+            "--isolated",
+            "--no-cache",
+            "--output-format=json",
+            "--target-version=py313",
+            "--select=F821,F823,F706,B012,B016",
+            "-",
+        ],
+        input=code,
+        text=True,
+        capture_output=True,
+        timeout=8,
+    )
+    if r.returncode not in (0, 1):
+        raise RuntimeError("Ruff unavailable")
+    return json.loads(r.stdout)

@@ -5,9 +5,60 @@ const file = ts.createSourceFile(name, source, ts.ScriptTarget.Latest, true);
 const symbols = [],
   imports = [];
 const line = (pos) => file.getLineAndCharacterOfPosition(pos).line + 1;
+const requests = [],
+  returns = [],
+  issues = [];
+function endpoint(node) {
+  const [url, options] = node.arguments;
+  if (!url || !ts.isStringLiteral(url) || !url.text.startsWith("/api/")) return;
+  const callee = node.expression.getText(file);
+  let method;
+  if (callee === "fetch") {
+    method = "GET";
+    if (options) {
+      if (!ts.isObjectLiteralExpression(options)) return;
+      for (const prop of options.properties) {
+        if (
+          !ts.isPropertyAssignment(prop) ||
+          ts.isComputedPropertyName(prop.name)
+        )
+          return;
+        if (prop.name.text === "method") {
+          if (!ts.isStringLiteral(prop.initializer)) return;
+          method = prop.initializer.text.toUpperCase();
+        }
+      }
+    }
+  } else if (/^axios\.(get|post|put|delete|patch)$/.test(callee))
+    method = callee.slice(6).toUpperCase();
+  if (["GET", "POST", "PUT", "DELETE", "PATCH"].includes(method))
+    requests.push({
+      url: url.text.split(/[?#]/)[0],
+      method,
+      line: line(node.getStart(file)),
+    });
+}
 function walk(node, parent) {
+  if (ts.isReturnStatement(node)) returns.push(line(node.getStart(file)));
+  if (
+    (ts.isPropertyAccessExpression(node) ||
+      ts.isElementAccessExpression(node)) &&
+    !node.questionDotToken
+  ) {
+    let base = node.expression;
+    while (ts.isParenthesizedExpression(base)) base = base.expression;
+    if (base.kind === ts.SyntaxKind.NullKeyword || ts.isVoidExpression(base)) {
+      issues.push({
+        line: line(node.getStart(file)),
+        message: "Property access on a nullish literal",
+        code: "null-access",
+        syntax: false,
+      });
+    }
+  }
   if (ts.isImportDeclaration(node)) imports.push(node.moduleSpecifier.text);
   if (ts.isCallExpression(node)) {
+    endpoint(node);
     const callee = node.expression.getText(file).split(".").pop();
     if (callee === "require" && node.arguments[0]?.text)
       imports.push(node.arguments[0].text);
@@ -72,4 +123,12 @@ const errors = [...syntax, ...semantic]
     code: d.code,
     syntax: syntax.includes(d),
   }));
-console.log(JSON.stringify({ symbols, imports, errors }));
+console.log(
+  JSON.stringify({
+    symbols,
+    imports,
+    errors: [...errors, ...issues],
+    requests,
+    returns,
+  }),
+);
