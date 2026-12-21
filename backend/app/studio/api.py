@@ -1,3 +1,6 @@
+import subprocess
+import os
+import tempfile
 import json
 import re
 import threading
@@ -103,21 +106,41 @@ def connect(req: Connect):
     if not m or m[1].split("/")[-1].removesuffix(".git") in ("", ".", ".."):
         raise HTTPException(400, "Use https://github.com/owner/repository")
     name = m[1].removesuffix(".git").lower()
+    # Resolve HEAD through Git without REST quota or user credentials.
     try:
-        with httpx.Client(timeout=20, base_url="https://api.github.com/") as client:
-            r = client.get("repos/" + name)
-            r.raise_for_status()
-            branch = r.json()["default_branch"]
-            r = client.get("repos/" + name + "/commits/HEAD")
-            r.raise_for_status()
-            sha = r.json()["sha"]
-    except httpx.HTTPStatusError as e:
+        with tempfile.TemporaryDirectory() as cwd:
+            output = subprocess.check_output(
+                [
+                    "git",
+                    "-c",
+                    "credential.helper=",
+                    "ls-remote",
+                    "--symref",
+                    "https://github.com/" + name + ".git",
+                    "HEAD",
+                ],
+                text=True,
+                stderr=subprocess.DEVNULL,
+                timeout=25,
+                cwd=cwd,
+                env={
+                    "PATH": os.environ["PATH"],
+                    "HOME": cwd,
+                    "GIT_CONFIG_NOSYSTEM": "1",
+                    "GIT_TERMINAL_PROMPT": "0",
+                },
+            )
+        head = re.search(r"^([a-f0-9]{40})\s+HEAD$", output, re.M)
+        ref = re.search(r"^ref: refs/heads/(.+)\s+HEAD$", output, re.M)
+        if not head:
+            raise HTTPException(400, "No commit found. Check the default branch.")
+        sha = head[1]
+        branch = ref[1] if ref else "HEAD"
+    except (OSError, subprocess.SubprocessError):
         raise HTTPException(
-            400,
-            f"GitHub returned {e.response.status_code}. Check the public URL, default branch and API rate limit.",
+            502,
+            "Cannot resolve this public repository. Check the URL, network and Git installation.",
         )
-    except (httpx.HTTPError, ValueError, KeyError):
-        raise HTTPException(502, "GitHub is unreachable. Retry when connected.")
     with db() as c:
         c.execute(
             "insert or ignore into projects(name,sha,branch) values(?,?,?)",

@@ -4,7 +4,7 @@ Trace a Python or Node error to a specific GitHub revision, inspect the surround
 
 ## Run
 
-Install Node 22 with npm and either uv or Python 3.10–3.12 with pip. Use SQLite 3.35+ for RETURNING support. On macOS or Linux run from this directory:
+Install Git, Node 22 with npm and either uv or Python 3.10–3.12 with pip. Use SQLite 3.35+ for RETURNING support. On macOS or Linux run from this directory:
 
 ```sh
 ./start.sh
@@ -27,7 +27,7 @@ Set SAGE_MODEL to another installed local generation model to override phi3:mini
 
 ## Workflow
 
-1. Paste a public https://github.com/owner/repository URL. CodeSage retrieves the default branch HEAD via the unauthenticated GitHub API and downloads the commit archive. Repeating a URL reuses that revision. Check for updates to import a new revision. Rescan retries the pinned revision.
+1. Paste a public https://github.com/owner/repository URL. CodeSage retrieves the default branch HEAD via anonymous Git and downloads the commit archive. Repeating a URL reuses that revision. Check for updates to import a new revision. Rescan retries the pinned revision.
 2. Open **Explorer** for paths, supported symbols, imports, Python route decorators and possible calls. Name matches are navigation hints. They cannot prove runtime dispatch.
 3. Open **Findings** for Python syntax, selected Ruff diagnostics, positional argument counts, literal zero divisors, and a narrow SQLite cursor check. JS and TS diagnostics use an isolated single-file TypeScript program with selected local diagnostics. Cross-module type resolution is out of scope. A green scan means the checks finished, not proof of correctness.
 4. Paste the full traceback in **Debug**. Inspect the mapped source and compare your running commit. Missing, stale or ambiguous frames may need more context. Use **Ask** for symbol and text search with optional local semantic matching over up to 32 candidate symbols. Validate generated explanations independently.
