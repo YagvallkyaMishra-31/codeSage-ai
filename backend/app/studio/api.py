@@ -1,5 +1,6 @@
 from typing import Literal
 import hashlib
+from .agent import investigate
 from .patches import suggest, preview
 from .verify import verify
 from .reason import redact
@@ -75,6 +76,7 @@ class Query(BaseModel):
     error: str = Field(min_length=1, max_length=20000)
     ai: bool = False
     ask: bool = False
+    parent: int | None = None
 
 
 class Feedback(BaseModel):
@@ -179,12 +181,20 @@ def details(pid: int):
             )
         ]
         p["history"] = [
-            dict(id=r[0], created=r[1], question=json.loads(r[2])["question"][:120])
+            dict(
+                id=r[0],
+                created=r[1],
+                question=json.loads(r[2])["question"][:120],
+                ask=json.loads(r[2]).get("ask", False),
+            )
             for r in c.execute(
                 "select id,created,answer from history where project=? order by id desc",
                 (pid,),
             )
         ]
+        p["vectors"] = c.execute(
+            "select count(*) from vectors where project=?", (pid,)
+        ).fetchone()[0]
         p["feedback"] = dict(
             c.execute("select issue,status from feedback where project=?", (pid,))
         )
@@ -249,7 +259,30 @@ def debug(req: Query):
                 (req.repo_id,),
             )
         }
-    answer = diagnose(files, req.error, req.ask, req.ai)
+    context = []
+    parent = req.parent
+    for _ in range(4):
+        if parent is None:
+            break
+        try:
+            prior = history(req.repo_id, parent)
+        except HTTPException:
+            if not context:
+                raise
+            break
+        context.insert(
+            0,
+            dict(
+                id=parent,
+                question=prior["question"][:350],
+                summary=(prior.get("explanation") or prior["cause"])[:300],
+                symbols=[r["symbol"] for r in prior["refs"] if r.get("symbol")][:3],
+            ),
+        )
+        parent = prior.get("parent")
+    answer = diagnose(files, req.error, req.ask, req.ai, req.repo_id, context)
+    answer.update(parent=req.parent)
+    answer.pop("context", None)
     with db() as c:
         answer["id"] = c.execute(
             "insert into history(project,answer) values(?,?)",
@@ -266,7 +299,16 @@ def history(pid: int, hid: int):
         ).fetchone()
         if not row:
             raise HTTPException(404, "Investigation not found")
-        return dict(json.loads(row[0]), id=hid)
+        answer = dict(json.loads(row[0]), id=hid)
+    parent = answer.get("parent")
+    if parent:
+        with db() as c:
+            previous = c.execute(
+                "select answer from history where project=? and id=?", (pid, parent)
+            ).fetchone()
+            if previous:
+                answer["previous"] = json.loads(previous[0])["question"][:250]
+    return answer
 
 
 @app.delete("/api/projects/{pid}/history/{hid}")
@@ -284,7 +326,7 @@ class Edit(BaseModel):
 
 
 class Proposal(BaseModel):
-    mode: Literal["rules", "ai", "preview", "verify"]
+    mode: Literal["rules", "ai", "preview", "verify", "agent"]
     edits: list[Edit] = Field(default_factory=list, max_length=8)
     runner: Literal["python", "node"] = "python"
     script: str = Field(default="", max_length=6000)
@@ -322,7 +364,7 @@ def patch_report(pid: int, hid: int, req: Proposal):
             script=redact(script),
             runner=req.runner,
         )
-        if req.mode == "verify":
+        if req.mode in ("agent", "verify"):
             if req.digest != digest:
                 raise ValueError(
                     "Patch changed. Review the new diff before running tests."
@@ -330,6 +372,22 @@ def patch_report(pid: int, hid: int, req: Proposal):
             result["verification"] = verify(
                 files, changed, req.runner, script, req.guard
             )
+            if req.mode == "agent":
+                report = investigate(
+                    files,
+                    answer,
+                    req.runner,
+                    script,
+                    req.guard,
+                    diff,
+                    result["verification"],
+                )
+                result.update(report.pop("winner", {}))
+                result["digest"] = hashlib.sha256(
+                    (p["sha"] + result["diff"]).encode()
+                ).hexdigest()
+                result["agent"] = report
+        answer.pop("previous", None)
         answer.pop("id", None)
         answer["proposal"] = result
         with db() as c:

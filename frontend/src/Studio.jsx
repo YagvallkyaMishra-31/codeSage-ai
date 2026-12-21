@@ -385,7 +385,7 @@ function Workspace({ id, tab, hid, model, connect, busy, refresh }) {
                   try {
                     const result = await api("debug/analyze", {
                       repo_id: p.id,
-                      error: d.path + ":" + d.line + " " + d.title,
+                      error: "./" + d.path + ":" + d.line + " " + d.title,
                     });
                     reload();
                     nav("#" + id + "/Debug/" + result.id);
@@ -405,7 +405,10 @@ function Workspace({ id, tab, hid, model, connect, busy, refresh }) {
           {!p.history.length && "No saved investigations."}
           {p.history.map((h) => (
             <div key={h.id} className="item">
-              <a className="grow" href={"#" + id + "/Debug/" + h.id}>
+              <a
+                className="grow"
+                href={"#" + id + (h.ask ? "/Ask/" : "/Debug/") + h.id}
+              >
                 {h.question}
               </a>
               <small>{h.created} UTC</small>
@@ -574,9 +577,11 @@ function Debug({ p, model, hid, open, reload, ask }) {
       const result = await api("debug/analyze", {
         repo_id: p.id,
         error: q,
+        parent: a?.id || null,
         ai,
         ask,
       });
+      set("");
       reload();
       nav("#" + p.id + "/" + (ask ? "Ask" : "Debug") + "/" + result.id);
     } catch (e) {
@@ -588,7 +593,24 @@ function Debug({ p, model, hid, open, reload, ask }) {
   return (
     <>
       <form className="panel" onSubmit={submit}>
-        <h3>{ask ? "Ask about this revision" : "Diagnose an error"}</h3>
+        <div className="row">
+          <h3>
+            {a
+              ? "Follow up"
+              : ask
+                ? "Ask about this revision"
+                : "Diagnose an error"}
+          </h3>
+          {a && (
+            <a href={"#" + p.id + (ask ? "/Ask" : "/Debug")}>Start fresh</a>
+          )}
+        </div>
+        {a && (
+          <small>
+            Continuing from {a.question.slice(0, 120)} · up to four previous
+            turns
+          </small>
+        )}
         <textarea
           required
           maxLength={20000}
@@ -615,11 +637,27 @@ function Debug({ p, model, hid, open, reload, ask }) {
             <ChevronRight size={16} />
           </button>
         </div>
-        <small>Saved locally. Remove secrets before submitting.</small>
+        <small>
+          Saved locally · {p.vectors || 0} cached embeddings · Remove secrets
+          before submitting.
+        </small>
+        {ai && (
+          <small>
+            The first semantic search builds a local index. Large repositories
+            can take a minute.
+          </small>
+        )}
       </form>
       {(err || error) && <p className="notice">{err || error}</p>}
       {a && (
         <section className="panel">
+          {a.previous && (
+            <a
+              href={"#" + p.id + "/" + (ask ? "Ask" : "Debug") + "/" + a.parent}
+            >
+              ← {a.previous}
+            </a>
+          )}
           <h3>{a.title}</h3>
           <pre>{a.question}</pre>
           {a.warnings.map((w, i) => (
@@ -639,8 +677,30 @@ function Debug({ p, model, hid, open, reload, ask }) {
           )}
           {a.explanation && (
             <>
-              <strong>Local AI hypothesis · verify against source</strong>
-              <p className="prose">{a.explanation}</p>
+              <strong>
+                {a.cause.startsWith("Local check at")
+                  ? "Static evidence"
+                  : "Local AI hypothesis · verify against source"}
+              </strong>
+              <p className="prose">
+                {a.explanation.split(/(\[\d+\])/).map((part, i) => {
+                  const ref =
+                    /^\[\d+\]$/.test(part) &&
+                    a.refs[Number(part.slice(1, -1)) - 1];
+                  return ref ? (
+                    <button
+                      className="link"
+                      key={i}
+                      title={ref.path + ":" + ref.line}
+                      onClick={() => open(ref.path, ref.line)}
+                    >
+                      {part}
+                    </button>
+                  ) : (
+                    part
+                  );
+                })}
+              </p>
             </>
           )}
           {a.edges?.length > 0 && (

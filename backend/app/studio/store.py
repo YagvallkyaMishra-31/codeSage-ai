@@ -35,6 +35,9 @@ def init():
          path text, info text, source text, primary key(project,path));
         create table if not exists history(id integer primary key, project integer references projects on delete cascade,
          created text default current_timestamp, answer text);
+        create table if not exists vectors(
+         project integer references projects on delete cascade,
+         model text, digest text, vector blob, primary key(project,model,digest));
         create table if not exists feedback(project integer references projects on delete cascade,
          issue text, status text,primary key(project,issue));
         """)

@@ -30,7 +30,7 @@ Set SAGE_MODEL to another installed local generation model to override phi3:mini
 1. Paste a public https://github.com/owner/repository URL or a GitHub commit URL with the full 40-character SHA. CodeSage retrieves the default branch HEAD via anonymous Git and downloads the commit archive. Repeating a URL reuses that revision. Check for updates to import a new revision. Rescan retries the pinned revision.
 2. Open **Explorer** for paths, supported symbols, imports, Python route decorators and possible calls. Name matches are navigation hints. They cannot prove runtime dispatch.
 3. Open **Findings** for Python syntax, selected Ruff diagnostics, positional argument counts, literal zero divisors, and a narrow SQLite cursor check. JS and TS diagnostics use an isolated single-file TypeScript program with selected local diagnostics. Cross-module type resolution is out of scope. A green scan means the checks finished, not proof of correctness.
-4. Paste the full traceback in **Debug**. Inspect the mapped source and compare your running commit. Missing, stale or ambiguous frames may need more context. Use **Ask** for symbol and text search with optional local semantic matching over up to 32 candidate symbols. Validate generated explanations independently.
+4. Paste the full traceback in **Debug**. Inspect the mapped source and compare your running commit. Missing, stale or ambiguous frames may need more context. Use **Ask** for hybrid retrieval and follow-ups. Click a numbered citation to inspect its source. Validate generated explanations independently.
 5. **History** stores investigations by revision. Remove them individually or delete the whole snapshot. Review logs for secrets before submission. Pattern redaction is best effort. Local data is unencrypted under backend/data/studio, configurable with SAGE_HOME.
 
 ## Implementation and limits
@@ -38,6 +38,16 @@ Set SAGE_MODEL to another installed local generation model to override phi3:mini
 The local entry points are backend/app/studio/api.py and frontend/src/Studio.jsx. The earlier app.main, cloud configuration and old pages are legacy and are not used by start.sh. Run one API instance per data directory. A supervised local worker uses SQLite to resume interrupted jobs. A scan publishes raw source first and then atomically replaces results. Unchanged analyzed files can be reused across revisions.
 
 Only public GitHub archives are supported. Archives are limited to 64 MiB compressed, 192 MiB expanded and 25,000 entries. Individual source files above 500 KiB, links, unsupported types and excluded directories are listed separately. Large projects can be slow. Automatic indexing never runs target code. Only explicit Docker verification runs submitted scripts against disposable copies. Keep the service on loopback.
+
+## Search, follow-ups and retries
+
+**Ask** and **Debug** retain up to four earlier turns through linked local history on the same snapshot. Use **Start fresh** to reset context. Search combines symbol names, term frequency, exact lines and likely callers and callees. Tracebacks take priority over similarity. Local AI adds Nomic similarity and Phi-3 explanations. Only numbered citations referring to supplied evidence are displayed. A valid reference can still accompany an incorrect inference.
+
+The first AI search builds a persistent SQLite index for up to 4,096 source summaries per snapshot. Queries reuse unchanged embeddings keyed by the local model digest and input content. The first search may take tens of seconds. Partial builds resume on a later search. If Ollama is unavailable the lexical and graph paths still work. Deleting a snapshot removes its vectors.
+
+**Run with bounded retries** is optional. First review the proposed patch, standalone regression script and optional control. This action authorizes automatic execution of up to two alternative patches to cited files in separate local containers. Source rules run first, then local AI if needed. The agent inspects failure frames, checks candidate syntax and Git applicability, rejects duplicate changes, and reruns your original tests unchanged. It stops on a passing check, an inconclusive baseline or exhausted budget. A 150-second retry budget gates new attempts. An in-progress model call or Docker check may finish later. Inspect the log before downloading a winning diff. The local snapshot and GitHub repository stay unchanged.
+
+[Before and after benchmark, method and limitations](docs/benchmarks/README.md)
 
 ## Investigate and repair
 

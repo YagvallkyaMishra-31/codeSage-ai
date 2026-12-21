@@ -192,6 +192,36 @@ export default function PatchReview({ p, a, api, open, model }) {
             <button disabled={!script.trim()} onClick={() => run("verify")}>
               Run before and after
             </button>
+            <section className="retry">
+              <strong>Investigate failed patches</strong>
+              <p>
+                Run this patch and allow up to two different fixes from source
+                rules and local AI. Each retry runs automatically in Docker
+                using your unchanged tests. No repository files are written.
+              </p>
+              <button
+                className="light"
+                disabled={!script.trim()}
+                onClick={() => run("agent")}
+              >
+                Run with bounded retries
+              </button>
+              {proposal.agent && (
+                <>
+                  <h3>{proposal.agent.stop}</h3>
+                  {proposal.agent.attempts.map((attempt, i) => (
+                    <details key={i}>
+                      <summary>
+                        {i + 1}. {attempt.method} · {attempt.state}
+                      </summary>
+                      <p>{attempt.hypothesis}</p>
+                      {attempt.diff && <pre>{attempt.diff}</pre>}
+                      {attempt.output && <pre>{attempt.output}</pre>}
+                    </details>
+                  ))}
+                </>
+              )}
+            </section>
             {v && (
               <>
                 <h3>
@@ -230,7 +260,11 @@ export default function PatchReview({ p, a, api, open, model }) {
       </fieldset>
       {busy && (
         <p>
-          {busy === "verify" ? "Running isolated checks…" : "Preparing patch…"}
+          {busy === "agent"
+            ? "Investigating and testing alternatives…"
+            : busy === "verify"
+              ? "Running isolated checks…"
+              : "Preparing patch…"}
         </p>
       )}
       {error && <p className="notice">{error}</p>}

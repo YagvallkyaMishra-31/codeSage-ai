@@ -1,0 +1,36 @@
+[
+  {
+    "repo": "mahmoud/boltons",
+    "sha": "6e0ab7b09acb71ba9d8f2412d6a01a3bda98af5f",
+    "seed": [
+      {
+        "path": "boltons/strutils.py",
+        "start": 65,
+        "end": 65,
+        "text": "_punct_re = re.compile('[' + _punct_ws_str + ']+', re.UNICODE)"
+      }
+    ],
+    "trials": [
+      "Patch failed"
+    ],
+    "image": "sha256:3ed2b2d6f92e4b4fce1ae0ea0e6759f05799626387ec288962e947565ab7d3dc",
+    "seconds": 0.46
+  },
+  {
+    "repo": "jonschlinkert/is-number",
+    "sha": "222706136b9cae1d11aaf8173f5ce8fbaa32c70e",
+    "seed": [
+      {
+        "path": "index.js",
+        "start": 11,
+        "end": 11,
+        "text": "  return n !== null && n !== undefined && !Array.isArray(n)"
+      }
+    ],
+    "trials": [
+      "Patch failed"
+    ],
+    "image": "sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400",
+    "seconds": 0.39
+  }
+]

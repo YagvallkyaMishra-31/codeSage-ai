@@ -1,0 +1,674 @@
+[
+  {
+    "repo": "pallets/click",
+    "sha": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+    "semantic": false,
+    "query": "Where does the CLI ask a yes or no question?",
+    "target": [
+      "src/click/termui.py",
+      289,
+      345
+    ],
+    "rank": 4,
+    "ms": 67.5,
+    "warnings": [],
+    "top": [
+      "examples/aliases/aliases.py:97",
+      "examples/colors/colors.py:25",
+      "examples/completion/completion.py:8",
+      "src/click/termui.py:302",
+      "src/click/termui.py:517"
+    ]
+  },
+  {
+    "repo": "pallets/click",
+    "sha": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+    "semantic": false,
+    "query": "Where is the current thread local context retrieved?",
+    "target": [
+      "src/click/globals.py",
+      20,
+      41
+    ],
+    "rank": 4,
+    "ms": 105.9,
+    "warnings": [],
+    "top": [
+      "src/click/core.py:239",
+      "src/click/core.py:586",
+      "src/click/core.py:2995",
+      "src/click/globals.py:36",
+      "tests/test_testing.py:486"
+    ]
+  },
+  {
+    "repo": "pallets/click",
+    "sha": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+    "semantic": false,
+    "query": "How does the test runner temporarily replace stdin and stdout?",
+    "target": [
+      "src/click/testing.py",
+      428,
+      623
+    ],
+    "rank": null,
+    "ms": 74.0,
+    "warnings": [],
+    "top": [
+      "src/click/testing.py:319",
+      "tests/conftest.py:7",
+      "tests/test_commands.py:29",
+      "src/click/utils.py:375",
+      "src/click/core.py:3206"
+    ]
+  },
+  {
+    "repo": "pallets/click",
+    "sha": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+    "semantic": false,
+    "query": "Where are user configuration folders chosen per platform?",
+    "target": [
+      "src/click/utils.py",
+      437,
+      483
+    ],
+    "rank": 1,
+    "ms": 88.9,
+    "warnings": [],
+    "top": [
+      "src/click/utils.py:442",
+      "tests/test_formatting.py:76",
+      "examples/completion/completion.py:53",
+      "tests/test_options.py:3670",
+      "src/click/core.py:3792"
+    ]
+  },
+  {
+    "repo": "pallets/click",
+    "sha": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+    "semantic": false,
+    "query": "How are paragraphs wrapped to fit an output width?",
+    "target": [
+      "src/click/formatting.py",
+      31,
+      116
+    ],
+    "rank": null,
+    "ms": 72.7,
+    "warnings": [],
+    "top": [
+      "src/click/testing.py:307",
+      "tests/test_basic.py:469",
+      "tests/test_basic.py:493",
+      "src/click/utils.py:87",
+      "src/click/formatting.py:190"
+    ]
+  },
+  {
+    "repo": "pallets/click",
+    "sha": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+    "semantic": false,
+    "query": "Where does resolve_command look up a subcommand?",
+    "target": [
+      "src/click/core.py",
+      2495,
+      2522
+    ],
+    "rank": 2,
+    "ms": 81.7,
+    "warnings": [],
+    "top": [
+      "examples/aliases/aliases.py:70",
+      "src/click/core.py:2495",
+      "tests/test_basic.py:119",
+      "src/click/utils.py:262",
+      "src/click/utils.py:582"
+    ]
+  },
+  {
+    "repo": "pallets/click",
+    "sha": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+    "semantic": false,
+    "query": "Which function reads an interactive prompt and converts input?",
+    "target": [
+      "src/click/termui.py",
+      168,
+      286
+    ],
+    "rank": null,
+    "ms": 78.6,
+    "warnings": [],
+    "top": [
+      "src/click/core.py:2373",
+      "src/click/termui.py:139",
+      "src/click/termui.py:154",
+      "tests/test_abort_interrupt.py:93",
+      "src/click/core.py:3296"
+    ]
+  },
+  {
+    "repo": "pallets/click",
+    "sha": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+    "semantic": false,
+    "query": "How does echo handle binary output streams?",
+    "target": [
+      "src/click/utils.py",
+      235,
+      329
+    ],
+    "rank": 2,
+    "ms": 70.9,
+    "warnings": [],
+    "top": [
+      "src/click/testing.py:307",
+      "src/click/utils.py:235",
+      "tests/test_basic.py:469",
+      "src/click/utils.py:340",
+      "src/click/utils.py:16"
+    ]
+  },
+  {
+    "repo": "pallets/click",
+    "sha": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+    "semantic": true,
+    "query": "Where does the CLI ask a yes or no question?",
+    "target": [
+      "src/click/termui.py",
+      289,
+      345
+    ],
+    "rank": 4,
+    "ms": 967.2,
+    "warnings": [],
+    "top": [
+      "examples/aliases/aliases.py:97",
+      "examples/colors/colors.py:25",
+      "examples/completion/completion.py:8",
+      "src/click/termui.py:302",
+      "src/click/termui.py:517"
+    ]
+  },
+  {
+    "repo": "pallets/click",
+    "sha": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+    "semantic": true,
+    "query": "Where is the current thread local context retrieved?",
+    "target": [
+      "src/click/globals.py",
+      20,
+      41
+    ],
+    "rank": 4,
+    "ms": 665.4,
+    "warnings": [],
+    "top": [
+      "src/click/core.py:239",
+      "src/click/core.py:586",
+      "src/click/core.py:2995",
+      "src/click/globals.py:36",
+      "tests/test_testing.py:486"
+    ]
+  },
+  {
+    "repo": "pallets/click",
+    "sha": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+    "semantic": true,
+    "query": "How does the test runner temporarily replace stdin and stdout?",
+    "target": [
+      "src/click/testing.py",
+      428,
+      623
+    ],
+    "rank": null,
+    "ms": 725.8,
+    "warnings": [],
+    "top": [
+      "src/click/testing.py:319",
+      "tests/conftest.py:7",
+      "tests/test_commands.py:29",
+      "src/click/utils.py:375",
+      "src/click/core.py:3206"
+    ]
+  },
+  {
+    "repo": "pallets/click",
+    "sha": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+    "semantic": true,
+    "query": "Where are user configuration folders chosen per platform?",
+    "target": [
+      "src/click/utils.py",
+      437,
+      483
+    ],
+    "rank": 1,
+    "ms": 684.7,
+    "warnings": [],
+    "top": [
+      "src/click/utils.py:442",
+      "tests/test_formatting.py:76",
+      "examples/completion/completion.py:53",
+      "tests/test_options.py:3670",
+      "src/click/core.py:3792"
+    ]
+  },
+  {
+    "repo": "pallets/click",
+    "sha": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+    "semantic": true,
+    "query": "How are paragraphs wrapped to fit an output width?",
+    "target": [
+      "src/click/formatting.py",
+      31,
+      116
+    ],
+    "rank": null,
+    "ms": 587.6,
+    "warnings": [],
+    "top": [
+      "src/click/testing.py:307",
+      "tests/test_basic.py:469",
+      "tests/test_basic.py:493",
+      "src/click/utils.py:87",
+      "src/click/formatting.py:190"
+    ]
+  },
+  {
+    "repo": "pallets/click",
+    "sha": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+    "semantic": true,
+    "query": "Where does resolve_command look up a subcommand?",
+    "target": [
+      "src/click/core.py",
+      2495,
+      2522
+    ],
+    "rank": 2,
+    "ms": 548.2,
+    "warnings": [],
+    "top": [
+      "examples/aliases/aliases.py:70",
+      "src/click/core.py:2495",
+      "tests/test_basic.py:119",
+      "src/click/utils.py:262",
+      "src/click/utils.py:582"
+    ]
+  },
+  {
+    "repo": "pallets/click",
+    "sha": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+    "semantic": true,
+    "query": "Which function reads an interactive prompt and converts input?",
+    "target": [
+      "src/click/termui.py",
+      168,
+      286
+    ],
+    "rank": null,
+    "ms": 551.3,
+    "warnings": [],
+    "top": [
+      "src/click/core.py:2373",
+      "src/click/termui.py:139",
+      "src/click/termui.py:154",
+      "tests/test_abort_interrupt.py:93",
+      "src/click/core.py:3296"
+    ]
+  },
+  {
+    "repo": "pallets/click",
+    "sha": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+    "semantic": true,
+    "query": "How does echo handle binary output streams?",
+    "target": [
+      "src/click/utils.py",
+      235,
+      329
+    ],
+    "rank": 2,
+    "ms": 596.2,
+    "warnings": [],
+    "top": [
+      "src/click/testing.py:307",
+      "src/click/utils.py:235",
+      "tests/test_basic.py:469",
+      "src/click/utils.py:340",
+      "src/click/utils.py:16"
+    ]
+  },
+  {
+    "repo": "psf/requests",
+    "sha": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+    "semantic": false,
+    "query": "Where does redirect handling remove credentials when the host changes?",
+    "target": [
+      "src/requests/sessions.py",
+      154,
+      184
+    ],
+    "rank": null,
+    "ms": 37.8,
+    "warnings": [],
+    "top": [
+      "src/requests/cookies.py:110",
+      "src/requests/sessions.py:457",
+      "src/requests/sessions.py:148",
+      "src/requests/exceptions.py:21",
+      "tests/test_requests.py:740"
+    ]
+  },
+  {
+    "repo": "psf/requests",
+    "sha": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+    "semantic": false,
+    "query": "Where is a stream split into response lines?",
+    "target": [
+      "src/requests/models.py",
+      994,
+      1032
+    ],
+    "rank": 2,
+    "ms": 49.1,
+    "warnings": [],
+    "top": [
+      "src/requests/models.py:732",
+      "src/requests/models.py:1020",
+      "docs/conf.py:195",
+      "tests/test_requests.py:2202",
+      "tests/test_requests.py:2177"
+    ]
+  },
+  {
+    "repo": "psf/requests",
+    "sha": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+    "semantic": false,
+    "query": "Where are cookies extracted from HTTP responses into a jar?",
+    "target": [
+      "src/requests/cookies.py",
+      135,
+      150
+    ],
+    "rank": 9,
+    "ms": 51.7,
+    "warnings": [],
+    "top": [
+      "src/requests/models.py:1002",
+      "tests/test_requests.py:2290",
+      "src/requests/sessions.py:198",
+      "src/requests/models.py:919",
+      "src/requests/models.py:790"
+    ]
+  },
+  {
+    "repo": "psf/requests",
+    "sha": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+    "semantic": false,
+    "query": "How does the library guess JSON encoding from byte order marks?",
+    "target": [
+      "src/requests/utils.py",
+      1008,
+      1037
+    ],
+    "rank": 6,
+    "ms": 37.3,
+    "warnings": [],
+    "top": [
+      "src/requests/models.py:1091",
+      "tests/test_utils.py:57",
+      "src/requests/_types.py:5",
+      "src/requests/__init__.py:127",
+      "tests/test_utils.py:424"
+    ]
+  },
+  {
+    "repo": "psf/requests",
+    "sha": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+    "semantic": false,
+    "query": "Where is a URL prepared before sending the request?",
+    "target": [
+      "src/requests/models.py",
+      483,
+      563
+    ],
+    "rank": null,
+    "ms": 49.2,
+    "warnings": [],
+    "top": [
+      "src/requests/api.py:24",
+      "src/requests/models.py:284",
+      "src/requests/sessions.py:557",
+      "tests/test_requests.py:1856",
+      "tests/test_requests.py:428"
+    ]
+  },
+  {
+    "repo": "psf/requests",
+    "sha": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+    "semantic": false,
+    "query": "How does raise_for_status report HTTP errors?",
+    "target": [
+      "src/requests/models.py",
+      1144,
+      1171
+    ],
+    "rank": 1,
+    "ms": 36.8,
+    "warnings": [],
+    "top": [
+      "src/requests/models.py:1144",
+      "src/requests/help.py:68",
+      "src/requests/help.py:1",
+      "src/requests/sessions.py:595",
+      "src/requests/api.py:44"
+    ]
+  },
+  {
+    "repo": "psf/requests",
+    "sha": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+    "semantic": false,
+    "query": "Which function handles the redirect loop and yields responses?",
+    "target": [
+      "src/requests/sessions.py",
+      186,
+      307
+    ],
+    "rank": 1,
+    "ms": 52.5,
+    "warnings": [],
+    "top": [
+      "src/requests/sessions.py:305",
+      "src/requests/utils.py:306",
+      "src/requests/models.py:790",
+      "tests/test_requests.py:2290",
+      "src/requests/sessions.py:363"
+    ]
+  },
+  {
+    "repo": "psf/requests",
+    "sha": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+    "semantic": false,
+    "query": "How are netrc credentials looked up?",
+    "target": [
+      "src/requests/utils.py",
+      231,
+      280
+    ],
+    "rank": 7,
+    "ms": 47.2,
+    "warnings": [],
+    "top": [
+      "tests/test_utils.py:789",
+      "tests/test_utils.py:174",
+      "tests/test_requests.py:740",
+      "src/requests/sessions.py:313",
+      "src/requests/utils.py:179"
+    ]
+  },
+  {
+    "repo": "psf/requests",
+    "sha": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+    "semantic": true,
+    "query": "Where does redirect handling remove credentials when the host changes?",
+    "target": [
+      "src/requests/sessions.py",
+      154,
+      184
+    ],
+    "rank": null,
+    "ms": 388.4,
+    "warnings": [],
+    "top": [
+      "src/requests/cookies.py:110",
+      "src/requests/sessions.py:457",
+      "src/requests/sessions.py:148",
+      "src/requests/exceptions.py:21",
+      "tests/test_requests.py:740"
+    ]
+  },
+  {
+    "repo": "psf/requests",
+    "sha": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+    "semantic": true,
+    "query": "Where is a stream split into response lines?",
+    "target": [
+      "src/requests/models.py",
+      994,
+      1032
+    ],
+    "rank": 2,
+    "ms": 453.2,
+    "warnings": [],
+    "top": [
+      "src/requests/models.py:732",
+      "src/requests/models.py:1020",
+      "docs/conf.py:195",
+      "tests/test_requests.py:2202",
+      "tests/test_requests.py:2177"
+    ]
+  },
+  {
+    "repo": "psf/requests",
+    "sha": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+    "semantic": true,
+    "query": "Where are cookies extracted from HTTP responses into a jar?",
+    "target": [
+      "src/requests/cookies.py",
+      135,
+      150
+    ],
+    "rank": 6,
+    "ms": 482.5,
+    "warnings": [],
+    "top": [
+      "src/requests/models.py:1002",
+      "tests/test_requests.py:2290",
+      "src/requests/sessions.py:198",
+      "src/requests/models.py:919",
+      "src/requests/models.py:790"
+    ]
+  },
+  {
+    "repo": "psf/requests",
+    "sha": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+    "semantic": true,
+    "query": "How does the library guess JSON encoding from byte order marks?",
+    "target": [
+      "src/requests/utils.py",
+      1008,
+      1037
+    ],
+    "rank": 8,
+    "ms": 428.0,
+    "warnings": [],
+    "top": [
+      "src/requests/models.py:1091",
+      "tests/test_utils.py:57",
+      "src/requests/_types.py:5",
+      "src/requests/__init__.py:127",
+      "tests/test_utils.py:424"
+    ]
+  },
+  {
+    "repo": "psf/requests",
+    "sha": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+    "semantic": true,
+    "query": "Where is a URL prepared before sending the request?",
+    "target": [
+      "src/requests/models.py",
+      483,
+      563
+    ],
+    "rank": null,
+    "ms": 454.2,
+    "warnings": [],
+    "top": [
+      "src/requests/api.py:24",
+      "src/requests/models.py:284",
+      "src/requests/sessions.py:557",
+      "tests/test_requests.py:1856",
+      "tests/test_requests.py:428"
+    ]
+  },
+  {
+    "repo": "psf/requests",
+    "sha": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+    "semantic": true,
+    "query": "How does raise_for_status report HTTP errors?",
+    "target": [
+      "src/requests/models.py",
+      1144,
+      1171
+    ],
+    "rank": 1,
+    "ms": 428.7,
+    "warnings": [],
+    "top": [
+      "src/requests/models.py:1144",
+      "src/requests/help.py:68",
+      "src/requests/help.py:1",
+      "src/requests/sessions.py:595",
+      "src/requests/api.py:44"
+    ]
+  },
+  {
+    "repo": "psf/requests",
+    "sha": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+    "semantic": true,
+    "query": "Which function handles the redirect loop and yields responses?",
+    "target": [
+      "src/requests/sessions.py",
+      186,
+      307
+    ],
+    "rank": 1,
+    "ms": 439.0,
+    "warnings": [],
+    "top": [
+      "src/requests/sessions.py:305",
+      "src/requests/utils.py:306",
+      "src/requests/models.py:790",
+      "tests/test_requests.py:2290",
+      "src/requests/sessions.py:363"
+    ]
+  },
+  {
+    "repo": "psf/requests",
+    "sha": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+    "semantic": true,
+    "query": "How are netrc credentials looked up?",
+    "target": [
+      "src/requests/utils.py",
+      231,
+      280
+    ],
+    "rank": 6,
+    "ms": 402.1,
+    "warnings": [],
+    "top": [
+      "tests/test_utils.py:789",
+      "tests/test_utils.py:174",
+      "tests/test_requests.py:740",
+      "src/requests/sessions.py:313",
+      "src/requests/utils.py:179"
+    ]
+  }
+]
