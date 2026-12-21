@@ -39,10 +39,18 @@ const options = {
   noEmit: true,
 };
 const host = ts.createCompilerHost(options);
-host.getSourceFile = (p) => (p === name ? file : undefined);
+// A single-file program has no React types. JSX keys are framework attributes.
+const jsxTypes = ts.createSourceFile(
+  "/__codesage_jsx.d.ts",
+  "declare namespace JSX { interface IntrinsicAttributes { key?: unknown } }",
+  ts.ScriptTarget.Latest,
+  true,
+);
+host.getSourceFile = (p) =>
+  p === name ? file : p === jsxTypes.fileName ? jsxTypes : undefined;
 host.fileExists = (p) => p === name;
 host.readFile = (p) => (p === name ? source : undefined);
-const program = ts.createProgram([name], options, host);
+const program = ts.createProgram([name, jsxTypes.fileName], options, host);
 const syntax = program.getSyntacticDiagnostics(file);
 const semantic = syntax.length
   ? []

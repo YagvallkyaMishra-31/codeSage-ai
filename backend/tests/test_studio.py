@@ -101,6 +101,15 @@ class Workspace(unittest.TestCase):
             [f["issues"][0]["rule"] for f in p["files"]], ["arity", "2345"]
         )
 
+    def test_jsx_key_is_framework_metadata(self):
+        p = self.scan(
+            {
+                "view.jsx": 'function Card({name}){return <p>{name}</p>}\nconst el=<Card key="a" name="test" />'
+            }
+        )
+        self.assertEqual(p["files"][0]["issues"], [])
+        self.assertEqual(p["state"], "Ready")
+
     def test_recovery(self):
         with store.db() as c:
             c.execute("insert into projects(state) values('Checking')")
