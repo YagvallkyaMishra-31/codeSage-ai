@@ -25,8 +25,8 @@ export default function ActivityHistory() {
       const res = await activityAPI.getAll({ ...params })
       const items = res.data.activities || []
       setActivities(items)
-      if (items.length > 0 && !selectedActivity) {
-        setSelectedActivity(items[0])
+      if (items.length > 0) {
+        setSelectedActivity(old => old ?? items[0])
       }
     } catch (err) {
       console.error('Failed to fetch activities:', err)

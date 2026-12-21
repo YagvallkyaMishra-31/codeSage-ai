@@ -1,0 +1,249 @@
+import json
+import re
+import threading
+import multiprocessing
+from contextlib import asynccontextmanager
+from pathlib import Path
+import httpx
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import JSONResponse
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from pydantic import BaseModel, Field
+from .store import db, init, project
+from .worker import loop
+from .reason import diagnose, URL, MODEL
+
+
+@asynccontextmanager
+async def lifespan(app):
+    stop = threading.Event()
+
+    def supervise():
+        while not stop.is_set():
+            init()
+            proc = multiprocessing.get_context("spawn").Process(
+                target=loop, daemon=True
+            )
+            proc.start()
+            while proc.is_alive() and not stop.wait(1):
+                pass
+            if proc.is_alive():
+                proc.terminate()
+            proc.join()
+            stop.wait(1)
+
+    init()
+    t = threading.Thread(target=supervise, daemon=True)
+    t.start()
+    yield
+    stop.set()
+    t.join(4)
+
+
+app = FastAPI(lifespan=lifespan)
+app.add_middleware(
+    TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"]
+)
+
+
+@app.middleware("http")
+async def local(request: Request, call_next):
+    if (
+        request.method != "GET"
+        and request.headers.get("origin")
+        and request.headers["origin"] != str(request.base_url).rstrip("/")
+    ):
+        return JSONResponse({"detail": "Same-origin requests only"}, 403)
+    return await call_next(request)
+
+
+class Connect(BaseModel):
+    repo_url: str = Field(max_length=300)
+
+
+class Query(BaseModel):
+    repo_id: int
+    error: str = Field(min_length=1, max_length=20000)
+    ai: bool = False
+    ask: bool = False
+
+
+class Feedback(BaseModel):
+    issue: str = Field(max_length=1000)
+    status: str = Field(pattern="^(Helpful|Incorrect|Resolved|Open)$")
+
+
+def require(pid):
+    p = project(pid)
+    if not p:
+        raise HTTPException(404, "Snapshot not found")
+    return p
+
+
+@app.get("/api/status")
+def status():
+    try:
+        models = [
+            m["name"]
+            for m in httpx.get(URL + "/api/tags", timeout=1, trust_env=False).json()[
+                "models"
+            ]
+        ]
+    except Exception:
+        models = []
+    return dict(model=MODEL, available=MODEL in models)
+
+
+@app.post("/api/repository/connect")
+def connect(req: Connect):
+    m = re.fullmatch(
+        r"https://github\.com/([a-zA-Z0-9-]+/[a-zA-Z0-9_.-]+)/?", req.repo_url.strip()
+    )
+    if not m or m[1].split("/")[-1].removesuffix(".git") in ("", ".", ".."):
+        raise HTTPException(400, "Use https://github.com/owner/repository")
+    name = m[1].removesuffix(".git").lower()
+    try:
+        with httpx.Client(timeout=20, base_url="https://api.github.com/") as client:
+            r = client.get("repos/" + name)
+            r.raise_for_status()
+            branch = r.json()["default_branch"]
+            r = client.get("repos/" + name + "/commits/HEAD")
+            r.raise_for_status()
+            sha = r.json()["sha"]
+    except httpx.HTTPStatusError as e:
+        raise HTTPException(
+            400,
+            f"GitHub returned {e.response.status_code}. Check the public URL, default branch and API rate limit.",
+        )
+    except (httpx.HTTPError, ValueError, KeyError):
+        raise HTTPException(502, "GitHub is unreachable. Retry when connected.")
+    with db() as c:
+        c.execute(
+            "insert or ignore into projects(name,sha,branch) values(?,?,?)",
+            (name, sha, branch),
+        )
+        return dict(
+            c.execute(
+                "select * from projects where name=? and sha=?", (name, sha)
+            ).fetchone()
+        )
+
+
+@app.get("/api/projects")
+def projects():
+    with db() as c:
+        return [dict(r) for r in c.execute("select * from projects order by id desc")]
+
+
+@app.get("/api/projects/{pid}")
+def details(pid: int):
+    p = require(pid)
+    with db() as c:
+        p["files"] = [
+            json.loads(r[0])
+            for r in c.execute(
+                "select info from files where project=? order by path", (pid,)
+            )
+        ]
+        p["history"] = [
+            dict(id=r[0], created=r[1], question=json.loads(r[2])["question"][:120])
+            for r in c.execute(
+                "select id,created,answer from history where project=? order by id desc",
+                (pid,),
+            )
+        ]
+        p["feedback"] = dict(
+            c.execute("select issue,status from feedback where project=?", (pid,))
+        )
+    return p
+
+
+@app.post("/api/projects/{pid}/retry")
+def retry(pid: int):
+    require(pid)
+    with db() as c:
+        c.execute(
+            "update projects set state='Queued',done=0 where id=? and state in ('Ready','Partial','Failed')",
+            (pid,),
+        )
+    return project(pid)
+
+
+@app.delete("/api/projects/{pid}")
+def remove(pid: int):
+    with db() as c:
+        if not c.execute(
+            "delete from projects where id=? and state in ('Ready','Partial','Failed')",
+            (pid,),
+        ).rowcount:
+            raise HTTPException(409, "Wait for the scan to finish.")
+    return {"deleted": True}
+
+
+@app.post("/api/projects/{pid}/feedback")
+def feedback(pid: int, req: Feedback):
+    require(pid)
+    with db() as c:
+        c.execute(
+            "insert or replace into feedback values(?,?,?)",
+            (pid, req.issue, req.status),
+        )
+    return req
+
+
+@app.get("/api/projects/{pid}/source")
+def source(pid: int, path: str):
+    with db() as c:
+        row = c.execute(
+            "select source from files where project=? and path=?", (pid, path)
+        ).fetchone()
+        if not row:
+            raise HTTPException(404, "Unknown source")
+        return {"source": row[0]}
+
+
+@app.post("/api/debug/analyze")
+def debug(req: Query):
+    if not require(req.repo_id)["ready"]:
+        raise HTTPException(409, "Index not ready")
+    if not req.error.strip():
+        raise HTTPException(400, "Paste an error or question")
+    with db() as c:
+        files = {
+            r[0]: dict(json.loads(r[1]), source=r[2])
+            for r in c.execute(
+                "select path,info,source from files where project=? and source!=''",
+                (req.repo_id,),
+            )
+        }
+    answer = diagnose(files, req.error, req.ask, req.ai)
+    with db() as c:
+        answer["id"] = c.execute(
+            "insert into history(project,answer) values(?,?)",
+            (req.repo_id, json.dumps(answer)),
+        ).lastrowid
+    return answer
+
+
+@app.get("/api/projects/{pid}/history/{hid}")
+def history(pid: int, hid: int):
+    with db() as c:
+        row = c.execute(
+            "select answer from history where project=? and id=?", (pid, hid)
+        ).fetchone()
+        if not row:
+            raise HTTPException(404, "Investigation not found")
+        return dict(json.loads(row[0]), id=hid)
+
+
+@app.delete("/api/projects/{pid}/history/{hid}")
+def forget(pid: int, hid: int):
+    with db() as c:
+        c.execute("delete from history where project=? and id=?", (pid, hid))
+    return {"deleted": True}
+
+
+dist = Path(__file__).resolve().parents[3] / "frontend" / "dist"
+if dist.is_dir():
+    app.mount("/", StaticFiles(directory=dist, html=True), name="ui")

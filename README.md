@@ -1,116 +1,51 @@
-# CodeSage AI — AI-Powered Debugging Assistant
+# CodeSage AI
 
-CodeSage AI is an advanced debugging assistant that uses **Retrieval-Augmented Generation (RAG)** to provide deep insights into your codebase. It analyzes your repository context to identify root causes and suggest actionable fixes for complex bugs.
+Trace a Python or Node error to a specific GitHub revision, inspect the surrounding source, and review automatic checks locally. Designed for one developer on one machine. No paid API, cloud database or hosted worker is required.
 
-## 🏗️ Architecture
+## Run
 
-```mermaid
-graph LR
-  A[React Frontend <br/> Vercel] -->|REST API| B(FastAPI Backend <br/> Render)
-  B -->|Vector Search| C[(FAISS <br/> Local Storage)]
-  B -->|LLM Inference| D[Groq API <br/> llama3-70b-8192]
-  D -.->|JSON Response| B
-  B -.->|Debug Results| A
+Install Node 22 with npm and either uv or Python 3.10–3.12 with pip. Use SQLite 3.35+ for RETURNING support. On macOS or Linux run from this directory:
+
+```sh
+./start.sh
 ```
 
-## 🚀 Cloud Deployment Ready
+Open [CodeSage on localhost](http://127.0.0.1:8765). Stop with Ctrl+C. The first installation downloads packages. On Windows install backend/local.txt into backend/.venv, run npm ci and npm run build inside frontend, then run the following command from backend with the environment activated. This also works for subsequent offline starts after installation.
 
-CodeSage AI now supports **local LLM inference using Ollama**, allowing you to work completely offline without worrying about OpenAI quota limits or API costs.
-
-### Prerequisites
-
-1.  **Install Ollama**: Download and install from [ollama.com](https://ollama.com).
-2.  **Pull the Model**:
-    ```bash
-    ollama pull llama3.2:3b
-    ```
-3.  **Ensure Ollama is Running**: The Ollama server must be active before starting the backend.
-
-### Setup & Installation
-
-#### 1. Backend Setup
-```bash
-cd backend
-python -m venv venv
-# Windows
-venv\Scripts\activate
-# Unix/MacOS
-source venv/bin/activate
-pip install -r requirements.txt
+```sh
+python -m uvicorn app.studio.api:app --host 127.0.0.1 --port 8765
 ```
 
-#### 2. Configure Environment
-Update `backend/.env`:
-```env
-LLM_PROVIDER=ollama
-OLLAMA_URL=http://localhost:11434
-OLLAMA_MODEL=llama3.2:3b
+Optional AI uses Ollama on 127.0.0.1:11434. Run Ollama locally and install models once:
+
+```sh
+ollama pull phi3:mini
+ollama pull nomic-embed-text
 ```
 
-#### 3. Run Application
-- **Start Backend**: `uvicorn app.main:app --reload --port 8000`
-- **Start Frontend**: `cd frontend && npm run dev`
+Set SAGE_MODEL to another installed local generation model to override phi3:mini. Tick **Explain with local AI** to send the question and selected excerpts to local Ollama. No external model fallback. Search, stack mapping and automatic checks work without Ollama.
 
-### Features
-- **Repository Indexing**: Clones and indexes your codebase into a FAISS vector store.
-- **Debug Assistant**: Analyzes stack traces and logs using local LLM + repository context.
-- **Activity History**: Tracks and logs all debugging sessions for later review.
-- **Premium UI**: Modern, responsive dashboard with real-time stats.
+## Workflow
 
-## 🛠️ Tech Stack
-- **Backend**: FastAPI, LangChain, FAISS, SentenceTransformers, Ollama.
-- **Frontend**: React, Lucide Icons, Vanilla CSS.
-- **Storage**: SQLite (Metadata), FAISS (Vector Space).
+1. Paste a public https://github.com/owner/repository URL. CodeSage retrieves the default branch HEAD via the unauthenticated GitHub API and downloads the commit archive. Repeating a URL reuses that revision. Check for updates to import a new revision. Rescan retries the pinned revision.
+2. Open **Explorer** for paths, supported symbols, imports, Python route decorators and possible calls. Name matches are navigation hints. They cannot prove runtime dispatch.
+3. Open **Findings** for Python syntax, selected Ruff diagnostics, positional argument counts, literal zero divisors, and a narrow SQLite cursor check. JS and TS diagnostics use an isolated single-file TypeScript program with selected local diagnostics. Cross-module type resolution is out of scope. A green scan means the checks finished, not proof of correctness.
+4. Paste the full traceback in **Debug**. Inspect the mapped source and compare your running commit. Missing, stale or ambiguous frames may need more context. Use **Ask** for symbol and text search with optional local semantic matching over up to 32 candidate symbols. Validate generated explanations independently.
+5. **History** stores investigations by revision. Remove them individually or delete the whole snapshot. Review logs for secrets before submission. Pattern redaction is best effort. Local data is unencrypted under backend/data/studio, configurable with SAGE_HOME.
 
----
+## Implementation and limits
 
-## 🚀 Production Deployment Guide
+The local entry points are backend/app/studio/api.py and frontend/src/Studio.jsx. The earlier app.main, cloud configuration and old pages are legacy and are not used by start.sh. Run one API instance per data directory. A supervised local worker uses SQLite to resume interrupted jobs. A scan publishes raw source first and then atomically replaces results. Unchanged analyzed files can be reused across revisions.
 
-Deploying CodeSage AI requires hosting the **FastAPI Backend** and the **Vite Frontend** separately. Because local LLMs like Ollama require GPUs and high RAM (which are expensive to host), it is highly recommended to switch to a hosted LLM API (like Groq, OpenAI, or Anthropic) for the production deployment.
+Only public GitHub archives are supported. Archives are limited to 64 MiB compressed, 192 MiB expanded and 25,000 entries. Individual source files above 500 KiB, links, unsupported types and excluded directories are listed separately. Large projects can be slow. The analyzer never installs target dependencies, executes imported code or applies generated patches. SQLite diff previews are syntax checked only. Verify patches in your own test environment. Keep the service on loopback.
 
-### 1. Update Backend for Production (Optional but Recommended)
-If you want to run this online without paying for a heavy GPU server:
-1. Update `llm_client.py` to use a cloud provider instead of Local Ollama (e.g., replace the `requests.post(OLLAMA_URL)` logic with Groq or OpenAI SDK).
-2. Update `backend/requirements.txt` to include `groq` or `openai`.
+## Checks
 
-### 2. Deploy Backend (Render / Railway)
-Render is a great free/low-cost platform for FastAPI.
+From frontend run npm run lint and npm run build. From backend with the virtual environment active run:
 
-1. Create an account on [Render](https://render.com).
-2. Click **New +** → **Web Service** → Connect your GitHub repository.
-3. Use the following settings:
-   - **Root Directory**: `backend`
-   - **Environment**: `Python 3`
-   - **Build Command**: `pip install -r requirements.txt`
-   - **Start Command**: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-4. Add Environment Variables:
-   - (If using a cloud LLM) `OPENAI_API_KEY` or `GROQ_API_KEY`
-5. Click **Deploy**. Once deployed, copy your backend URL (e.g., `https://codesage-backend.onrender.com`).
-
-### 3. Deploy Frontend (Vercel / Netlify)
-Vercel is the best platform for Vite/React applications.
-
-1. Create an account on [Vercel](https://vercel.com).
-2. Click **Add New Project** → Import your GitHub repository.
-3. Configure the Project:
-   - **Framework Preset**: `Vite`
-   - **Root Directory**: `frontend`
-   - **Build Command**: `npm run build`
-   - **Output Directory**: `dist`
-4. Expand **Environment Variables** and add:
-   - `VITE_API_URL` = `<YOUR_RENDER_BACKEND_URL>` (e.g., `https://codesage-backend.onrender.com`)
-5. Click **Deploy**.
-
-### 4. Configure CORS
-Once everything is deployed, make sure your backend explicitly allows the Vercel frontend URL.
-In `backend/app/main.py`:
-```python
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["https://your-vercel-app.vercel.app"], # Add Vercel URL
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+```sh
+python -m unittest discover -s tests -v
+ruff check app/studio tests
 ```
-Commit and push this change to redeploy the backend. You're now live! 🎉
+
+See the [product and engineering roadmap](docs/CodeSage-Product-and-Engineering-Plan.md) for planned capabilities and evaluation targets. Targets are not measured release results.

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { 
   Copy, CheckCircle, ExternalLink, AlertTriangle, ChevronRight, FileCode, 
@@ -64,6 +64,7 @@ export default function RootCauseAnalysis() {
               }}
             />
             {isSearching && <Loader2 style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', width: '14px', height: '14px', color: 'var(--color-accent)' }} className="animate-spin" />}
+            {searchError && <small>{searchError}</small>}
           </form>
           {result && (
             <span style={{

@@ -152,6 +152,9 @@ class SQLiteConnectionWrapper:
             cursor = await self._conn.execute(query)
         else:
             cursor = await self._conn.execute(query, params)
+        if query.lstrip().upper().startswith("INSERT") and cursor.description:
+            rows = await cursor.fetchall()
+            return SQLiteCursorWrapper(cursor, lastrowid=rows[0][0] if rows else None)
         return SQLiteCursorWrapper(cursor, lastrowid=cursor.lastrowid)
 
     async def commit(self):
