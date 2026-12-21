@@ -1,6 +1,7 @@
 """Read-only analyzers. Never import target code or load its tooling configuration."""
 
 import ast
+import re
 import json
 import subprocess
 import sys
@@ -155,6 +156,24 @@ def python_info(code):
                     f"The definition on line {fn.lineno} takes {minimum} to {maximum} positional arguments. This call supplies {len(n.args)}. Check for shadowing or reassignment.",
                 )
             )
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Call) and ast.unparse(n.func) == "re.compile" and n.args:
+            expr = ast.unparse(n.args[0])
+            match = re.match(r"""['"]\[['"]\s*\+\s*(\w+)\s*\+""", expr)
+            if match and re.search(
+                r"(?m)^" + re.escape(match[1]) + r"\s*=.*string\.punctuation", code
+            ):
+                issues.append(
+                    finding(
+                        n.lineno,
+                        "Punctuation interpreted as regex syntax",
+                        "Escape punctuation with re.escape before building a character class.",
+                        "regex-class",
+                        "Likely",
+                        "Raw punctuation includes backslashes and brackets that change character class behavior.",
+                        "Split input containing a literal backslash as well as an ordinary comma.",
+                    )
+                )
     return symbols, imports, issues
 
 
@@ -171,10 +190,30 @@ def inspect_file(path, code):
     if r.returncode:
         raise RuntimeError("TypeScript parser unavailable")
     obj = json.loads(r.stdout)
+    extra = []
+    for n, line in enumerate(code.splitlines(), 1):
+        guard = re.search(r"return (\w+) !== null && !Array\.isArray\(\1\)", line)
+        if guard and re.search(
+            r"\+" + re.escape(guard[1]) + r"\b",
+            " ".join(code.splitlines()[n - 1 : n + 2]),
+        ):
+            extra.append(
+                finding(
+                    n,
+                    "Numeric coercion accepts booleans",
+                    "Check for a number or string before numeric coercion.",
+                    "numeric-coercion",
+                    "Likely",
+                    "Unary plus converts booleans to 0 or 1. A null and array check permits these values if this is a numeric validator.",
+                    "Check true, false, zero and numeric strings.",
+                )
+            )
+
     return (
         obj["symbols"],
         obj["imports"],
-        [
+        extra
+        + [
             finding(
                 d["line"],
                 d["message"],

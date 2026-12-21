@@ -140,14 +140,14 @@ def run(row, archive=None):
                 prior
                 and prior["digest"] == f["digest"]
                 and prior["status"] == "Checked"
-                and prior.get("version") == 3
+                and prior.get("version") == 4
             ):
                 f.update(prior)
             else:
                 f["symbols"], f["imports"], f["issues"] = inspect_file(
                     f["path"], f["source"]
                 )
-                f.update(status="Checked", version=3)
+                f.update(status="Checked", version=4)
         except Exception as e:
             f["status"] = "Failed: " + str(e)[:180]
         update(pid, done=i)

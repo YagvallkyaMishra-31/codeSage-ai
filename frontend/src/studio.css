@@ -396,3 +396,51 @@ progress {
     height: 58px;
   }
 }
+.patch {
+  border-top: 1px solid var(--line);
+  margin-top: 24px;
+  padding-top: 20px;
+}
+.patch fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.patch .tools {
+  margin: 16px 0;
+  flex-wrap: wrap;
+}
+.patch select {
+  max-width: 100%;
+}
+.patch h3,
+.patch textarea {
+  margin: 14px 0;
+}
+.change {
+  padding: 12px;
+  background: #f4f7f9;
+  border-radius: 12px;
+  margin: 14px 0;
+}
+.change input[type="number"] {
+  max-width: 84px;
+  background: white;
+}
+.change textarea {
+  min-height: 76px;
+}
+.added {
+  color: #90e5bb;
+  background: #133c35;
+}
+.removed {
+  color: #ffc3bc;
+  background: #482636;
+}
+.chain {
+  border-left: 2px solid var(--accent);
+  padding: 6px 12px;
+  margin: 12px 0;
+}

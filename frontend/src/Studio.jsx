@@ -1,3 +1,4 @@
+import PatchReview from "./PatchReview";
 import { createElement } from "react";
 import { useState, useEffect, useCallback } from "react";
 import {
@@ -162,7 +163,7 @@ export default function Studio() {
               </form>
               <small>
                 Python · JavaScript · TypeScript &nbsp; / &nbsp; Default branch
-                · Read only
+                or full commit URL · Read only
               </small>
             </section>
             <div className="row">
@@ -378,6 +379,23 @@ function Workspace({ id, tab, hid, model, connect, busy, refresh }) {
                 </>
               )}
               <small>{d.test}</small>
+              <button
+                className="light"
+                onClick={async () => {
+                  try {
+                    const result = await api("debug/analyze", {
+                      repo_id: p.id,
+                      error: d.path + ":" + d.line + " " + d.title,
+                    });
+                    reload();
+                    nav("#" + id + "/Debug/" + result.id);
+                  } catch (e) {
+                    fail(e.message);
+                  }
+                }}
+              >
+                Investigate and patch
+              </button>
             </section>
           ))}
         </>
@@ -615,7 +633,7 @@ function Debug({ p, model, hid, open, reload, ask }) {
               <strong>Suggested next step</strong>
               <p>{a.fix}</p>
               {a.patch && <pre>{a.patch}</pre>}
-              <strong>Verification · untested</strong>
+              <strong>Suggested regression test</strong>
               <p>{a.test}</p>
             </>
           )}
@@ -624,6 +642,32 @@ function Debug({ p, model, hid, open, reload, ask }) {
               <strong>Local AI hypothesis · verify against source</strong>
               <p className="prose">{a.explanation}</p>
             </>
+          )}
+          {a.edges?.length > 0 && (
+            <section>
+              <h3>Cross-file evidence</h3>
+              {a.edges.map((e, i) => (
+                <div key={i} className="chain">
+                  <button
+                    className="link"
+                    onClick={() => open(e.caller, e.line)}
+                  >
+                    {e.caller}:{e.line}
+                  </button>{" "}
+                  →{" "}
+                  <button
+                    className="link"
+                    onClick={() => open(e.target, e.start)}
+                  >
+                    {e.name} · {e.target}:{e.start}
+                  </button>
+                </div>
+              ))}
+              <small>
+                Statically linked calls · dynamic dispatch and runtime values
+                may differ.
+              </small>
+            </section>
           )}
           {a.refs.map((r, i) => (
             <details key={i} open={i === 0}>
@@ -636,6 +680,9 @@ function Debug({ p, model, hid, open, reload, ask }) {
               </button>
             </details>
           ))}
+          {a.refs.length > 0 && (
+            <PatchReview key={a.id} {...{ p, a, api, open, model }} />
+          )}
         </section>
       )}
     </>

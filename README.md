@@ -27,7 +27,7 @@ Set SAGE_MODEL to another installed local generation model to override phi3:mini
 
 ## Workflow
 
-1. Paste a public https://github.com/owner/repository URL. CodeSage retrieves the default branch HEAD via anonymous Git and downloads the commit archive. Repeating a URL reuses that revision. Check for updates to import a new revision. Rescan retries the pinned revision.
+1. Paste a public https://github.com/owner/repository URL or a GitHub commit URL with the full 40-character SHA. CodeSage retrieves the default branch HEAD via anonymous Git and downloads the commit archive. Repeating a URL reuses that revision. Check for updates to import a new revision. Rescan retries the pinned revision.
 2. Open **Explorer** for paths, supported symbols, imports, Python route decorators and possible calls. Name matches are navigation hints. They cannot prove runtime dispatch.
 3. Open **Findings** for Python syntax, selected Ruff diagnostics, positional argument counts, literal zero divisors, and a narrow SQLite cursor check. JS and TS diagnostics use an isolated single-file TypeScript program with selected local diagnostics. Cross-module type resolution is out of scope. A green scan means the checks finished, not proof of correctness.
 4. Paste the full traceback in **Debug**. Inspect the mapped source and compare your running commit. Missing, stale or ambiguous frames may need more context. Use **Ask** for symbol and text search with optional local semantic matching over up to 32 candidate symbols. Validate generated explanations independently.
@@ -37,7 +37,25 @@ Set SAGE_MODEL to another installed local generation model to override phi3:mini
 
 The local entry points are backend/app/studio/api.py and frontend/src/Studio.jsx. The earlier app.main, cloud configuration and old pages are legacy and are not used by start.sh. Run one API instance per data directory. A supervised local worker uses SQLite to resume interrupted jobs. A scan publishes raw source first and then atomically replaces results. Unchanged analyzed files can be reused across revisions.
 
-Only public GitHub archives are supported. Archives are limited to 64 MiB compressed, 192 MiB expanded and 25,000 entries. Individual source files above 500 KiB, links, unsupported types and excluded directories are listed separately. Large projects can be slow. The analyzer never installs target dependencies, executes imported code or applies generated patches. SQLite diff previews are syntax checked only. Verify patches in your own test environment. Keep the service on loopback.
+Only public GitHub archives are supported. Archives are limited to 64 MiB compressed, 192 MiB expanded and 25,000 entries. Individual source files above 500 KiB, links, unsupported types and excluded directories are listed separately. Large projects can be slow. Automatic indexing never runs target code. Only explicit Docker verification runs submitted scripts against disposable copies. Keep the service on loopback.
+
+## Investigate and repair
+
+1. From Findings choose **Investigate and patch**, or paste a Python traceback or Node stack into Debug. The evidence view links assignments, imports, definitions and possible returns across the indexed revision. Follow both ends of a link to inspect its source. Static links do not establish runtime values.
+2. Choose **Suggest a fix** for supported rule-based edits or **Draft with local AI** for an Ollama proposal. Review every edit, especially model-generated tests. **Add edit** lets you replace inclusive line ranges in up to eight edits across cited files. Preview validates syntax and runs Git apply checks on temporary files. A preview does not establish correctness.
+3. Download the unified diff for manual review. No target branch, remote repository or original snapshot is modified. Check it on the matching revision using `git apply --check path/to/download.patch` before applying.
+4. For optional local verification start a local Docker daemon and install the runtimes once:
+
+```sh
+docker pull python:3.12-alpine
+docker pull node:22-alpine
+```
+
+Select Python or Node, enter a standalone test that asserts the expected behavior, and optionally add a control script checking unrelated behavior. **Run before and after** runs each script on fresh source copies in separate containers pinned to the same local image ID. Each has networking disabled, no bind mounts, a read-only root, temporary working storage, dropped capabilities, a non-root user, one CPU, 256 MiB memory and a 22-second timeout. No host fallback. Only run reviewed scripts on a trusted local Docker installation. Containers reduce risk but are not a guarantee against malicious code.
+
+A regression passes when the original produces a recognized assertion failure and the edited version exits successfully. An already passing baseline or unavailable dependency is inconclusive. A previously passing control that fails after the edit overrides success. History retains the latest reviewed proposal and outputs. Results cover only the submitted checks. Tests must use built-ins or included source files. Dependency installation, project build steps, TypeScript transpilation and non-source fixtures are not provided. Verification accepts up to 32 MiB of source. The application is intended for local use and requires no hosted AI account.
+
+See [the reproducible evaluation](docs/repair-evaluation.md) for two pinned real-world cases.
 
 ## Checks
 

@@ -1,3 +1,8 @@
+from typing import Literal
+import hashlib
+from .patches import suggest, preview
+from .verify import verify
+from .reason import redact
 import subprocess
 import os
 import tempfile
@@ -101,46 +106,50 @@ def status():
 @app.post("/api/repository/connect")
 def connect(req: Connect):
     m = re.fullmatch(
-        r"https://github\.com/([a-zA-Z0-9-]+/[a-zA-Z0-9_.-]+)/?", req.repo_url.strip()
+        r"https://github\.com/([a-zA-Z0-9-]+/[a-zA-Z0-9_.-]+)(?:/(?:tree|commit)/([a-fA-F0-9]{40}))?/?",
+        req.repo_url.strip(),
     )
     if not m or m[1].split("/")[-1].removesuffix(".git") in ("", ".", ".."):
         raise HTTPException(400, "Use https://github.com/owner/repository")
     name = m[1].removesuffix(".git").lower()
-    # Resolve HEAD through Git without REST quota or user credentials.
-    try:
-        with tempfile.TemporaryDirectory() as cwd:
-            output = subprocess.check_output(
-                [
-                    "git",
-                    "-c",
-                    "credential.helper=",
-                    "ls-remote",
-                    "--symref",
-                    "https://github.com/" + name + ".git",
-                    "HEAD",
-                ],
-                text=True,
-                stderr=subprocess.DEVNULL,
-                timeout=25,
-                cwd=cwd,
-                env={
-                    "PATH": os.environ["PATH"],
-                    "HOME": cwd,
-                    "GIT_CONFIG_NOSYSTEM": "1",
-                    "GIT_TERMINAL_PROMPT": "0",
-                },
+    if m[2]:
+        sha, branch = m[2].lower(), "Pinned"
+    else:
+        # Resolve HEAD through Git without REST quota or user credentials.
+        try:
+            with tempfile.TemporaryDirectory() as cwd:
+                output = subprocess.check_output(
+                    [
+                        "git",
+                        "-c",
+                        "credential.helper=",
+                        "ls-remote",
+                        "--symref",
+                        "https://github.com/" + name + ".git",
+                        "HEAD",
+                    ],
+                    text=True,
+                    stderr=subprocess.DEVNULL,
+                    timeout=25,
+                    cwd=cwd,
+                    env={
+                        "PATH": os.environ["PATH"],
+                        "HOME": cwd,
+                        "GIT_CONFIG_NOSYSTEM": "1",
+                        "GIT_TERMINAL_PROMPT": "0",
+                    },
+                )
+            head = re.search(r"^([a-f0-9]{40})\s+HEAD$", output, re.M)
+            ref = re.search(r"^ref: refs/heads/(.+)\s+HEAD$", output, re.M)
+            if not head:
+                raise HTTPException(400, "No commit found. Check the default branch.")
+            sha = head[1]
+            branch = ref[1] if ref else "HEAD"
+        except (OSError, subprocess.SubprocessError):
+            raise HTTPException(
+                502,
+                "Cannot resolve this public repository. Check the URL, network and Git installation.",
             )
-        head = re.search(r"^([a-f0-9]{40})\s+HEAD$", output, re.M)
-        ref = re.search(r"^ref: refs/heads/(.+)\s+HEAD$", output, re.M)
-        if not head:
-            raise HTTPException(400, "No commit found. Check the default branch.")
-        sha = head[1]
-        branch = ref[1] if ref else "HEAD"
-    except (OSError, subprocess.SubprocessError):
-        raise HTTPException(
-            502,
-            "Cannot resolve this public repository. Check the URL, network and Git installation.",
-        )
     with db() as c:
         c.execute(
             "insert or ignore into projects(name,sha,branch) values(?,?,?)",
@@ -265,6 +274,72 @@ def forget(pid: int, hid: int):
     with db() as c:
         c.execute("delete from history where project=? and id=?", (pid, hid))
     return {"deleted": True}
+
+
+class Edit(BaseModel):
+    path: str
+    start: int
+    end: int
+    text: str = Field(max_length=12000)
+
+
+class Proposal(BaseModel):
+    mode: Literal["rules", "ai", "preview", "verify"]
+    edits: list[Edit] = Field(default_factory=list, max_length=8)
+    runner: Literal["python", "node"] = "python"
+    script: str = Field(default="", max_length=6000)
+    guard: str = Field(default="", max_length=6000)
+    digest: str = ""
+
+
+@app.post("/api/projects/{pid}/history/{hid}/patch")
+def patch_report(pid: int, hid: int, req: Proposal):
+    p = require(pid)
+    answer = history(pid, hid)
+    with db() as c:
+        files = dict(
+            c.execute(
+                "select path,source from files where project=? and (source!='' or json_extract(info,'$.status')='Checked')",
+                (pid,),
+            )
+        )
+    try:
+        script = req.script
+        if req.mode in ("rules", "ai"):
+            edits, script = suggest(files, answer, req.mode == "ai")
+        else:
+            edits = [e.model_dump() for e in req.edits]
+        allowed = {r["path"] for r in answer["refs"]}
+        if any(e["path"] not in allowed for e in edits):
+            raise ValueError("Only cited files can be patched.")
+        diff, changed = preview(files, edits)
+        digest = hashlib.sha256((p["sha"] + diff).encode()).hexdigest()
+        result = dict(
+            diff=diff,
+            edits=edits,
+            digest=digest,
+            sha=p["sha"],
+            script=redact(script),
+            runner=req.runner,
+        )
+        if req.mode == "verify":
+            if req.digest != digest:
+                raise ValueError(
+                    "Patch changed. Review the new diff before running tests."
+                )
+            result["verification"] = verify(
+                files, changed, req.runner, script, req.guard
+            )
+        answer.pop("id", None)
+        answer["proposal"] = result
+        with db() as c:
+            c.execute(
+                "update history set answer=? where project=? and id=?",
+                (json.dumps(answer), pid, hid),
+            )
+        return result
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
 
 
 dist = Path(__file__).resolve().parents[3] / "frontend" / "dist"

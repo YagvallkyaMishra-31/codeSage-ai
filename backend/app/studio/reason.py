@@ -6,6 +6,7 @@ import math
 from collections import Counter
 import httpx
 from .semantic import rank
+from .trace import expand
 
 URL = "http://127.0.0.1:11434"
 MODEL = os.getenv("SAGE_MODEL", "phi3:mini")
@@ -72,6 +73,13 @@ def choose(files, question, ai=False):
         trace.reverse()
     for path, line in trace:
         matches = [f for p, f in files.items() if path == p or path.endswith("/" + p)]
+        if "/" not in path:
+            matches = [f for p, f in files.items() if p.split("/")[-1] == path]
+            if len(matches) > 1:
+                warnings.append(
+                    f"Ambiguous basename {path}. Include its repository-relative path."
+                )
+                continue
         if matches:
             matches = [max(matches, key=lambda f: len(f["path"]))]
         else:
@@ -123,15 +131,16 @@ def choose(files, question, ai=False):
                 add(files[path], line, "Semantic match")
         except (httpx.HTTPError, ValueError, KeyError):
             warnings.append("Nomic embeddings unavailable. Using lexical search.")
+    edges = expand(files, refs, add)
     for ref in refs[:3]:
         for path, line, name in ref["targets"][:3]:
             add(files[path], line, "Possible call")
-    return refs[:8], warnings
+    return refs[:16], warnings, edges
 
 
 def diagnose(files, question, ask=False, ai=False):
     question = redact(question)
-    refs, warnings = choose(files, question, ai)
+    refs, warnings, edges = choose(files, question, ai)
     direct = [r for r in refs if r["kind"] == "Trace frame"]
     title = (
         "Related code" if ask else ("Trace mapped" if direct else "More context needed")
@@ -165,6 +174,17 @@ def diagnose(files, question, ask=False, ai=False):
         elif "NoneType" in question:
             cause += " A value is None where an object was expected. Trace the assigning call and its empty-result path."
             fix = "Handle the missing result before access or correct the upstream return contract."
+    if direct and edges:
+        cause += " Inspect the upstream values along the linked calls. These links are static evidence, not a runtime trace."
+        for ref in refs:
+            if ref["kind"] != "Possible return":
+                continue
+            text = files[ref["path"]]["source"].splitlines()[ref["line"] - 1].strip()
+            if ("NoneType" in question and text in ("return", "return None")) or (
+                "ZeroDivisionError" in question and text == "return 0"
+            ):
+                cause += f" Possible source: {ref['path']}:{ref['line']} ({text}). Confirm the failing input follows this branch."
+                break
     explanation = ""
     if ai and refs and not (direct and matches):
         evidence = "\n".join(
@@ -207,6 +227,7 @@ def diagnose(files, question, ask=False, ai=False):
         fix=fix,
         test="" if ask else test,
         refs=refs,
+        edges=edges,
         warnings=warnings,
         explanation=explanation,
         patch=patch,
