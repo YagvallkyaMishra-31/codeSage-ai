@@ -162,3 +162,80 @@ def typed_receivers(tree, path, trees):
                     f"The constructor annotation resolves to {typename}.{member.name}, an async method.",
                     dict(path=mod, line=member.lineno, symbol=member.name),
                 )
+
+
+def delays(tree):
+    """Yield direct sleep calls in async bodies, excluding nested sync scopes."""
+    counts = bindings(tree)
+    targets = {}
+    for node in tree.body:
+        if isinstance(node, ast.Import):
+            for item in node.names:
+                name = item.asname or item.name
+                if item.name in ("asyncio", "time") and counts[name] == 1:
+                    targets[name + ".sleep"] = item.name
+        if (
+            isinstance(node, ast.ImportFrom)
+            and not node.level
+            and node.module in ("asyncio", "time")
+        ):
+            for item in node.names:
+                name = item.asname or item.name
+                if item.name == "sleep" and counts[name] == 1:
+                    targets[name] = node.module
+    if not targets:
+        return
+    parents = {c: n for n in ast.walk(tree) for c in ast.iter_child_nodes(n)}
+    for stmt in ast.walk(tree):
+        if not isinstance(stmt, ast.Expr) or not isinstance(stmt.value, ast.Call):
+            continue
+        call = stmt.value
+        name = ast.unparse(call.func)
+        if (
+            name not in targets
+            or len(call.args) != 1
+            or call.keywords
+            or isinstance(call.args[0], ast.Starred)
+        ):
+            continue
+        owner = parents[stmt]
+        while owner in parents and not isinstance(owner, (*FUNCTIONS, ast.ClassDef)):
+            owner = parents[owner]
+        if isinstance(owner, ast.AsyncFunctionDef):
+            yield (
+                stmt,
+                targets[name],
+                next((k for k, v in targets.items() if v == "asyncio"), None),
+            )
+
+
+def delay_edit(source, number):
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return None
+    line = source.splitlines()[number - 1]
+    for stmt, module, target in delays(tree):
+        if stmt.lineno != number or stmt.end_lineno != number:
+            continue
+        indent = line[: len(line) - len(line.lstrip())]
+        if stmt.col_offset != len(indent) or line.encode()[
+            stmt.end_col_offset :
+        ].strip()[:1] not in (b"", b"#"):
+            continue
+        if module == "asyncio":
+            return indent + "await " + line.lstrip()
+        prefix = ""
+        if not target:
+            if (
+                any(
+                    isinstance(n, ast.Name) and n.id == "asyncio"
+                    for n in ast.walk(tree)
+                )
+                or bindings(tree)["asyncio"]
+            ):
+                return None
+            prefix = indent + "import asyncio\n"
+            target = "asyncio.sleep"
+        suffix = line.encode()[stmt.value.func.end_col_offset :].decode()
+        return prefix + indent + "await " + target + suffix

@@ -141,3 +141,42 @@ class Detection(unittest.TestCase):
         self.assertFalse(run(sources)["pkg/a.py"]["issues"])
         sources["pkg/a.py"] = client.replace("db: S", "db")
         self.assertFalse(run(sources)["pkg/a.py"]["issues"])
+
+
+class AsyncRepair(unittest.TestCase):
+    def test_delay(self):
+        from app.studio.patches import suggest, preview
+
+        for imports, call, expected in [
+            ("import asyncio as a", "a.sleep(1)", "await a.sleep(1)"),
+            (
+                "from time import sleep",
+                "sleep(2)",
+                "import asyncio\n    await asyncio.sleep(2)",
+            ),
+            ("import time, asyncio as a", "time.sleep(3)", "await a.sleep(3)"),
+        ]:
+            code = imports + "\nasync def f():\n    " + call + " # wait\n"
+            self.assertIn(
+                "unawaited" if call.startswith("a.") else "blocking-sleep", check(code)
+            )
+            files = {"a.py": code}
+            edits, _ = suggest(
+                files, dict(refs=[dict(path="a.py", line=3, kind="Trace frame")])
+            )
+            changed = preview(files, edits)[1]["a.py"]
+            self.assertIn(expected + " # wait", changed)
+            self.assertEqual(check(changed), [])
+
+    def test_abstain(self):
+        from app.studio.async_checks import delay_edit
+
+        for code in [
+            "def f():\n    time.sleep(1)",
+            "async def f(time):\n    time.sleep(1)",
+            "async def f():\n    time.sleep(1); other()",
+            "async def f():\n    await asyncio.sleep(1)",
+            "async def f():\n    def inner():\n        time.sleep(1)",
+        ]:
+            code = "import time, asyncio\n" + code
+            self.assertIsNone(delay_edit(code, len(code.splitlines())))

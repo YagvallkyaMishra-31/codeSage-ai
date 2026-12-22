@@ -103,7 +103,20 @@ def exception(issue):
 
 
 def local(tree, issues):
-    from .async_checks import stdlib
+    from .async_checks import delays, stdlib
+
+    for stmt, module, _ in delays(tree):
+        if module == "time":
+            issues.append(
+                finding(
+                    stmt.lineno,
+                    "Blocking sleep in async code",
+                    "Use await asyncio.sleep for a cooperative delay.",
+                    "blocking-sleep",
+                    reason="time.sleep blocks the event loop thread and delays other tasks.",
+                    test="Check that another task runs during the delay.",
+                )
+            )
 
     issues.extend(stdlib(tree))
     names = bound_names(tree)

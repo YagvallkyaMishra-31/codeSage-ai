@@ -143,7 +143,7 @@ def run(row, archive=None):
                 prior
                 and prior["digest"] == f["digest"]
                 and prior["status"] == "Checked"
-                and prior.get("version") == f"6-{sys.version_info.minor}"
+                and prior.get("version") == f"7-{sys.version_info.minor}"
             ):
                 f.update(prior)
                 f["issues"] = list(f["file_issues"])
@@ -153,7 +153,7 @@ def run(row, archive=None):
                 )
                 f.update(
                     status="Checked",
-                    version=f"6-{sys.version_info.minor}",
+                    version=f"7-{sys.version_info.minor}",
                     file_issues=list(f["issues"]),
                 )
         except Exception as e:

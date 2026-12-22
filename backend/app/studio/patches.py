@@ -110,6 +110,14 @@ def suggest(files, answer, ai=False):
             raise ValueError(
                 "Local AI did not supply a usable edit. Review the evidence and edit the suggested lines manually."
             ) from exc
+    from .async_checks import delay_edit
+
+    first = refs[0]
+    if first["path"].endswith(".py") and first["kind"] == "Trace frame":
+        path, number = first["path"], first["line"]
+        replacement = delay_edit(files[path], number)
+        if replacement:
+            return [dict(path=path, start=number, end=number, text=replacement)], ""
     candidates = list(refs)
     by_path = {r["path"]: files[r["path"]].splitlines() for r in refs}
     if not any(r["kind"] == "Trace frame" for r in refs):
