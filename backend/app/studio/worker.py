@@ -3,6 +3,7 @@
 from .store import db, update
 from .analyze import JS, inspect_file, link, database_checks, review
 import io
+import sys
 import json
 import hashlib
 import zipfile
@@ -142,7 +143,7 @@ def run(row, archive=None):
                 prior
                 and prior["digest"] == f["digest"]
                 and prior["status"] == "Checked"
-                and prior.get("version") == 5
+                and prior.get("version") == f"6-{sys.version_info.minor}"
             ):
                 f.update(prior)
                 f["issues"] = list(f["file_issues"])
@@ -150,7 +151,11 @@ def run(row, archive=None):
                 f["symbols"], f["imports"], f["issues"] = inspect_file(
                     f["path"], f["source"], f
                 )
-                f.update(status="Checked", version=5, file_issues=list(f["issues"]))
+                f.update(
+                    status="Checked",
+                    version=f"6-{sys.version_info.minor}",
+                    file_issues=list(f["issues"]),
+                )
         except Exception as e:
             f["status"] = "Failed: " + str(e)[:180]
         update(pid, done=i)

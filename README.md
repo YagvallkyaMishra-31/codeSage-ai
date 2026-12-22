@@ -10,6 +10,8 @@ Install Git, Node 22 with npm and either uv or Python 3.10–3.12 with pip. Use 
 ./start.sh
 ```
 
+With uv the launcher uses Python 3.12 in `backend/.runtime/.venv`. Without uv it uses `backend/.venv` and your Python version. Older interpreters can miss cross-file evidence in modules with newer syntax. Rescan saved projects to refresh findings. See the [accuracy report](docs/accuracy/README.md).
+
 Open [CodeSage on localhost](http://127.0.0.1:8765). Stop with Ctrl+C. The first installation downloads packages. On Windows install backend/local.txt into backend/.venv, run npm ci and npm run build inside frontend, then run the following command from backend with the environment activated. This also works for subsequent offline starts after installation.
 
 ```sh
@@ -29,7 +31,7 @@ Set SAGE_MODEL to another installed local generation model to override phi3:mini
 
 1. Paste a public https://github.com/owner/repository URL or a GitHub commit URL with the full 40-character SHA. CodeSage retrieves the default branch HEAD via anonymous Git and downloads the commit archive. Repeating a URL reuses that revision. Check for updates to import a new revision. Rescan retries the pinned revision.
 2. Open **Explorer** for paths, supported symbols, imports, Python route decorators and possible calls. Name matches are navigation hints. They cannot prove runtime dispatch.
-3. Open **Findings** for Python syntax, selected Ruff diagnostics, positional argument counts, literal zero divisors, and a narrow SQLite cursor check. JS and TS diagnostics use an isolated single-file TypeScript program with selected local diagnostics. Cross-module type resolution is out of scope. A green scan means the checks finished, not proof of correctness.
+3. Open **Findings** for Python syntax, selected Ruff diagnostics, call signatures, discarded coroutines, selected cross-file None and zero flows, literal API method mismatches, and a narrow SQLite cursor check. JS and TS diagnostics use an isolated single-file TypeScript program with selected local diagnostics. Cross-module type resolution is out of scope. A green scan means the checks finished, not proof of correctness.
 4. Paste the full traceback in **Debug**. Inspect the mapped source and compare your running commit. Missing, stale or ambiguous frames may need more context. Use **Ask** for hybrid retrieval and follow-ups. Click a numbered citation to inspect its source. Validate generated explanations independently.
 5. **History** stores investigations by revision. Remove them individually or delete the whole snapshot. Review logs for secrets before submission. Pattern redaction is best effort. Local data is unencrypted under backend/data/studio, configurable with SAGE_HOME.
 

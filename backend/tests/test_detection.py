@@ -115,3 +115,29 @@ class Detection(unittest.TestCase):
 
     def test_syntax(self):
         self.assertEqual(check("def x(:"), ["syntax"])
+
+    def test_standard_async(self):
+        self.assertEqual(check("import asyncio as a\na.sleep(1)"), ["unawaited"])
+        self.assertEqual(
+            check("from asyncio import sleep as pause\nasync def f(): await pause(1)"),
+            [],
+        )
+        self.assertEqual(check("import asyncio\ndef f(asyncio):asyncio.sleep(1)"), [])
+        self.assertEqual(
+            check("import asyncio\nasyncio.create_task(asyncio.sleep(1))"), []
+        )
+
+    def test_typed_dependency(self):
+        client = "from .remote import Store as S\nclass Client:\n    def __init__(self, db: S):\n        self.store = db\n    async def send(self):\n        self.store.save()"
+        sources = {
+            "pkg/a.py": client,
+            "pkg/remote.py": "class Store:\n    async def save(self): pass",
+        }
+        issues = run(sources)["pkg/a.py"]["issues"]
+        self.assertEqual(issues[0]["related"][0]["line"], 2)
+        sources["pkg/a.py"] = client.replace(
+            "self.store.save()", "await self.store.save()"
+        )
+        self.assertFalse(run(sources)["pkg/a.py"]["issues"])
+        sources["pkg/a.py"] = client.replace("db: S", "db")
+        self.assertFalse(run(sources)["pkg/a.py"]["issues"])

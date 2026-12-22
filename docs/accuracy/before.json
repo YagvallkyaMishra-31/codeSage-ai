@@ -1,0 +1,374 @@
+[
+  {
+    "repo": "encode/httpx",
+    "sha": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+    "archive": "a1e0ca71ad903b1700b7c2bd63d9883e84f48fc2842afe4ad6993347751f4a96",
+    "coverage": {
+      "Unsupported": 63,
+      "File exceeds 500 KiB": 1,
+      "Checked": 60,
+      "Excluded": 1
+    },
+    "seconds": 0.45,
+    "findings": [
+      {
+        "path": "tests/client/test_async_client.py",
+        "line": 99,
+        "rule": "arity",
+        "title": "Argument count mismatch for hello_world"
+      },
+      {
+        "path": "tests/client/test_async_client.py",
+        "line": 111,
+        "rule": "arity",
+        "title": "Argument count mismatch for hello_world"
+      },
+      {
+        "path": "tests/client/test_client.py",
+        "line": 131,
+        "rule": "arity",
+        "title": "Argument count mismatch for hello_world"
+      }
+    ],
+    "pairs": [
+      {
+        "case": "undefined",
+        "path": "httpx/_client.py",
+        "line": 248,
+        "mutant": [
+          "F821"
+        ],
+        "control": [],
+        "hit": true
+      },
+      {
+        "case": "division",
+        "path": "httpx/_models.py",
+        "line": 748,
+        "mutant": [
+          "zero"
+        ],
+        "control": [],
+        "hit": true
+      },
+      {
+        "case": "null",
+        "path": "httpx/_utils.py",
+        "line": 226,
+        "mutant": [],
+        "control": [],
+        "hit": false
+      },
+      {
+        "case": "index",
+        "path": "httpx/_transports/asgi.py",
+        "line": 187,
+        "mutant": [],
+        "control": [],
+        "hit": false
+      },
+      {
+        "case": "empty",
+        "path": "httpx/_urls.py",
+        "line": 305,
+        "mutant": [],
+        "control": [],
+        "hit": false
+      },
+      {
+        "case": "absent-key",
+        "path": "httpx/_auth.py",
+        "line": 301,
+        "mutant": [],
+        "control": [],
+        "hit": false
+      },
+      {
+        "case": "integer",
+        "path": "httpx/_client.py",
+        "line": 580,
+        "mutant": [],
+        "control": [],
+        "hit": false
+      },
+      {
+        "case": "format",
+        "path": "httpx/_models.py",
+        "line": 617,
+        "mutant": [],
+        "control": [],
+        "hit": false
+      },
+      {
+        "case": "mapping",
+        "path": "httpx/_urls.py",
+        "line": 369,
+        "mutant": [],
+        "control": [],
+        "hit": false
+      },
+      {
+        "case": "unknown-method",
+        "path": "httpx/_status_codes.py",
+        "line": 50,
+        "mutant": [],
+        "control": [],
+        "hit": false
+      }
+    ]
+  },
+  {
+    "repo": "encode/starlette",
+    "sha": "a82d6354056b4a4e6454d95868677077b7fbb60d",
+    "archive": "a686d2e30935c275dd9523e033fcdd0cfa994beb8b82433976a36df9efcc54fe",
+    "coverage": {
+      "Unsupported": 67,
+      "Checked": 84,
+      "File exceeds 500 KiB": 2,
+      "Excluded": 1
+    },
+    "seconds": 0.67,
+    "findings": [
+      {
+        "path": "starlette/_utils.py",
+        "line": 106,
+        "rule": "F821",
+        "title": "Undefined name `BaseExceptionGroup`. Consider specifying `requires-python = \">= 3.11\"` or `tool.ruff.target-version = \"py311\"` in your `pyproject.toml` file."
+      },
+      {
+        "path": "tests/middleware/test_base.py",
+        "line": 46,
+        "rule": "F821",
+        "title": "Undefined name `ExceptionGroup`. Consider specifying `requires-python = \">= 3.11\"` or `tool.ruff.target-version = \"py311\"` in your `pyproject.toml` file."
+      },
+      {
+        "path": "tests/middleware/test_base.py",
+        "line": 106,
+        "rule": "F821",
+        "title": "Undefined name `ExceptionGroup`. Consider specifying `requires-python = \">= 3.11\"` or `tool.ruff.target-version = \"py311\"` in your `pyproject.toml` file."
+      },
+      {
+        "path": "tests/test__utils.py",
+        "line": 123,
+        "rule": "F821",
+        "title": "Undefined name `ExceptionGroup`. Consider specifying `requires-python = \">= 3.11\"` or `tool.ruff.target-version = \"py311\"` in your `pyproject.toml` file."
+      }
+    ],
+    "pairs": [
+      {
+        "case": "undefined",
+        "path": "starlette/convertors.py",
+        "line": 40,
+        "mutant": [
+          "F821"
+        ],
+        "control": [],
+        "hit": true
+      },
+      {
+        "case": "division",
+        "path": "starlette/responses.py",
+        "line": 610,
+        "mutant": [
+          "zero"
+        ],
+        "control": [],
+        "hit": true
+      },
+      {
+        "case": "null",
+        "path": "benchmarks/gzip_benchmark.py",
+        "line": 220,
+        "mutant": [],
+        "control": [],
+        "hit": false
+      },
+      {
+        "case": "index",
+        "path": "starlette/authentication.py",
+        "line": 98,
+        "mutant": [],
+        "control": [],
+        "hit": false
+      },
+      {
+        "case": "empty",
+        "path": "starlette/routing.py",
+        "line": 538,
+        "mutant": [],
+        "control": [],
+        "hit": false
+      },
+      {
+        "case": "absent-key",
+        "path": "starlette/middleware/body_limit.py",
+        "line": 59,
+        "mutant": [],
+        "control": [],
+        "hit": false
+      },
+      {
+        "case": "integer",
+        "path": "starlette/schemas.py",
+        "line": 120,
+        "mutant": [],
+        "control": [],
+        "hit": false
+      },
+      {
+        "case": "format",
+        "path": "starlette/datastructures.py",
+        "line": 722,
+        "mutant": [],
+        "control": [],
+        "hit": false
+      },
+      {
+        "case": "mapping",
+        "path": "starlette/middleware/body_limit.py",
+        "line": 130,
+        "mutant": [],
+        "control": [],
+        "hit": false
+      },
+      {
+        "case": "unknown-method",
+        "path": "benchmarks/request_benchmark.py",
+        "line": 66,
+        "mutant": [],
+        "control": [],
+        "hit": false
+      }
+    ]
+  },
+  {
+    "repo": "pallets/flask",
+    "sha": "49943b5a94413a530761350f04e896f76e8d620e",
+    "archive": "fb24b05235402f708ab3f8cd8cf6b1ea633bfa65c45c34f6295f7876b1d6a679",
+    "coverage": {
+      "Unsupported": 152,
+      "Checked": 83,
+      "Excluded": 1
+    },
+    "seconds": 0.53,
+    "findings": [
+      {
+        "path": "src/flask/helpers.py",
+        "line": 679,
+        "rule": "F821",
+        "title": "Undefined name `BaseExceptionGroup`. Consider specifying `requires-python = \">= 3.11\"` or `tool.ruff.target-version = \"py311\"` in your `pyproject.toml` file."
+      }
+    ],
+    "pairs": [
+      {
+        "case": "undefined",
+        "path": "src/flask/sansio/app.py",
+        "line": 603,
+        "mutant": [
+          "F821"
+        ],
+        "control": [],
+        "hit": true
+      },
+      {
+        "case": "division",
+        "path": "src/flask/sansio/scaffold.py",
+        "line": 280,
+        "mutant": [
+          "zero"
+        ],
+        "control": [],
+        "hit": true
+      },
+      {
+        "case": "null",
+        "path": "src/flask/json/tag.py",
+        "line": 210,
+        "mutant": [],
+        "control": [],
+        "hit": false
+      },
+      {
+        "case": "index",
+        "path": "src/flask/sansio/blueprints.py",
+        "line": 529,
+        "mutant": [],
+        "control": [],
+        "hit": false
+      },
+      {
+        "case": "empty",
+        "path": "src/flask/cli.py",
+        "line": 437,
+        "mutant": [],
+        "control": [],
+        "hit": false
+      },
+      {
+        "case": "absent-key",
+        "path": "src/flask/sansio/scaffold.py",
+        "line": 589,
+        "mutant": [],
+        "control": [],
+        "hit": false
+      },
+      {
+        "case": "integer",
+        "path": "src/flask/json/provider.py",
+        "line": 119,
+        "mutant": [],
+        "control": [],
+        "hit": false
+      },
+      {
+        "case": "format",
+        "path": "src/flask/sansio/blueprints.py",
+        "line": 587,
+        "mutant": [],
+        "control": [],
+        "hit": false
+      },
+      {
+        "case": "mapping",
+        "path": "src/flask/sansio/blueprints.py",
+        "line": 682,
+        "mutant": [],
+        "control": [],
+        "hit": false
+      },
+      {
+        "case": "unknown-method",
+        "path": "src/flask/json/__init__.py",
+        "line": 103,
+        "mutant": [],
+        "control": [],
+        "hit": false
+      }
+    ]
+  },
+  {
+    "repo": "sindresorhus/p-limit",
+    "sha": "a8a6fbec4e0e866d6d779b10889bb4f5567e70eb",
+    "archive": "9e89021355c2f4195c97cc24db07ee2558bd4d32c70ea64f59594ca6c259b4b8",
+    "coverage": {
+      "Unsupported": 10,
+      "Checked": 5,
+      "Excluded": 1
+    },
+    "seconds": 0.83,
+    "findings": [],
+    "pairs": []
+  },
+  {
+    "repo": "vercel/ms",
+    "sha": "4ff48cec099f0514c3e9bbca18706c9c21122bfb",
+    "archive": "f5adb63e956e65261c54602915f414c10560466c2aa8f211c77ce9877af06e70",
+    "coverage": {
+      "Unsupported": 15,
+      "Checked": 8
+    },
+    "seconds": 1.09,
+    "findings": [],
+    "pairs": []
+  }
+]

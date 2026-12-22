@@ -103,6 +103,9 @@ def exception(issue):
 
 
 def local(tree, issues):
+    from .async_checks import stdlib
+
+    issues.extend(stdlib(tree))
     names = bound_names(tree)
     parent = {c: n for n in ast.walk(tree) for c in ast.iter_child_nodes(n)}
     byline = defaultdict(list)
@@ -482,6 +485,8 @@ def contracts(path, tree):
 
 
 def cross_file(files):
+    from .async_checks import typed_receivers
+
     trees = {}
     exports = {}
     routes = defaultdict(list)
@@ -532,6 +537,7 @@ def cross_file(files):
             if key not in conflicts and key.split(".")[0] not in conflicts
         }
         sources[path]["issues"].extend(calls(tree, valid, path))
+        sources[path]["issues"].extend(typed_receivers(tree, path, trees))
     for path, f in sources.items():
         for req in f.get("requests", []):
             options = routes.get(req["url"], [])

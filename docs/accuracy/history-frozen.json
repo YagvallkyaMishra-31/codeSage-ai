@@ -1,0 +1,37 @@
+[
+  {
+    "repo": "home-assistant/core",
+    "path": "homeassistant/components/tado/climate.py",
+    "bad": "1a5b8cf854d094aabb2af20f0fb1c1800f20a8f1",
+    "fix": "1c8ced2c2d307787854990ea6d5b2f3c2ca8ad8b",
+    "line": 509,
+    "rule": "unawaited",
+    "original": [],
+    "corrected": [],
+    "hit": false
+  },
+  {
+    "repo": "ansible/ansible",
+    "path": "lib/ansible/modules/cloud/amazon/iam_policy.py",
+    "bad": "5850591d14fcf97f9293e05d176f8263e2e7be1a",
+    "fix": "14bc625c2ce7602f861bff21fff992d8f2f36f87",
+    "line": 305,
+    "rule": "F821",
+    "original": [
+      "F821"
+    ],
+    "corrected": [],
+    "hit": true
+  },
+  {
+    "repo": "mitmproxy/mitmproxy",
+    "path": "test/mitmproxy/proxy/test_server.py",
+    "bad": "1f6635c1fc5ebc9a629a4b5b572aef73e749bae1",
+    "fix": "aa0cb2ba2f7a6169746f7086937223d83eae3be0",
+    "line": 790,
+    "rule": "unawaited",
+    "original": [],
+    "corrected": [],
+    "hit": false
+  }
+]
