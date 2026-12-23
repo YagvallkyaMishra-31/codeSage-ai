@@ -1,0 +1,22 @@
+{
+  "sendCmd": [
+    false,
+    true
+  ],
+  "turn_on": [
+    false,
+    true
+  ],
+  "turn_off": [
+    false,
+    true
+  ],
+  "wait_random": [
+    false,
+    true
+  ],
+  "async_generator": [
+    false,
+    true
+  ]
+}

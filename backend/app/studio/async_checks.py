@@ -216,12 +216,12 @@ def delay_edit(source, number):
         return None
     line = source.splitlines()[number - 1]
     for stmt, module, target in delays(tree):
-        if stmt.lineno != number or stmt.end_lineno != number:
+        if stmt.lineno != number or stmt.value.func.end_lineno != number:
             continue
         indent = line[: len(line) - len(line.lstrip())]
-        if stmt.col_offset != len(indent) or line.encode()[
-            stmt.end_col_offset :
-        ].strip()[:1] not in (b"", b"#"):
+        if stmt.col_offset != len(indent) or source.splitlines()[
+            stmt.end_lineno - 1
+        ].encode()[stmt.end_col_offset :].strip()[:1] not in (b"", b"#"):
             continue
         if module == "asyncio":
             return indent + "await " + line.lstrip()

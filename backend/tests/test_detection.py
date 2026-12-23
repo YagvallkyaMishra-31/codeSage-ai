@@ -180,3 +180,10 @@ class AsyncRepair(unittest.TestCase):
         ]:
             code = "import time, asyncio\n" + code
             self.assertIsNone(delay_edit(code, len(code.splitlines())))
+
+    def test_multiline_delay(self):
+        from app.studio.async_checks import delay_edit
+
+        code = "import time, asyncio\nasync def f():\n    time.sleep(\n        30\n    ) # retry"
+        self.assertEqual(delay_edit(code, 3), "    await asyncio.sleep(")
+        self.assertIsNone(delay_edit(code.replace(" # retry", "; other()"), 3))

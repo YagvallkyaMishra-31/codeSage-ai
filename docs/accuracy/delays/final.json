@@ -1,0 +1,302 @@
+[
+  {
+    "path": "src/backend_api/app/tests/api/api_test_rate_limit_base.py",
+    "cases": [
+      {
+        "line": 65,
+        "rules": [
+          "blocking-sleep"
+        ],
+        "verified": true,
+        "edit": "                    import asyncio\n                    await asyncio.sleep(skip_time)",
+        "original": {
+          "seconds": 0.025,
+          "yielded": false,
+          "held": true
+        },
+        "patched": {
+          "seconds": 0.0211,
+          "yielded": true,
+          "held": true
+        }
+      },
+      {
+        "line": 75,
+        "rules": [
+          "blocking-sleep"
+        ],
+        "verified": true,
+        "edit": "                    import asyncio\n                    await asyncio.sleep(",
+        "original": {
+          "seconds": 1.0016,
+          "yielded": false,
+          "held": true
+        },
+        "patched": {
+          "seconds": 1.0013,
+          "yielded": true,
+          "held": true
+        }
+      }
+    ],
+    "control_alerts": []
+  },
+  {
+    "path": "src/backend_api/app/tests/api/routes/test_user.py",
+    "cases": [
+      {
+        "line": 1074,
+        "rules": [
+          "blocking-sleep"
+        ],
+        "verified": true,
+        "edit": "            import asyncio\n            await asyncio.sleep(1.1)  # Wait for token to expire",
+        "original": {
+          "seconds": 1.1051,
+          "yielded": false,
+          "held": true
+        },
+        "patched": {
+          "seconds": 1.1012,
+          "yielded": true,
+          "held": true
+        }
+      }
+    ],
+    "control_alerts": []
+  },
+  {
+    "path": "mldali/controller.py",
+    "cases": [
+      {
+        "line": 78,
+        "rules": [
+          "blocking-sleep"
+        ],
+        "verified": true,
+        "edit": "        await asyncio.sleep(.1)",
+        "original": {
+          "seconds": 0.105,
+          "yielded": false,
+          "held": true
+        },
+        "patched": {
+          "seconds": 0.1012,
+          "yielded": true,
+          "held": true
+        }
+      }
+    ],
+    "control_alerts": []
+  },
+  {
+    "path": "mldali/light.py",
+    "cases": [
+      {
+        "line": 19,
+        "rules": [
+          "blocking-sleep"
+        ],
+        "verified": true,
+        "edit": "        import asyncio\n        await asyncio.sleep(.1) #This delay ensures that the command doesn't collapse with other commands being send on the bus",
+        "original": {
+          "seconds": 0.105,
+          "yielded": false,
+          "held": true
+        },
+        "patched": {
+          "seconds": 0.1011,
+          "yielded": true,
+          "held": true
+        }
+      },
+      {
+        "line": 25,
+        "rules": [
+          "blocking-sleep"
+        ],
+        "verified": true,
+        "edit": "        import asyncio\n        await asyncio.sleep(.1)",
+        "original": {
+          "seconds": 0.1051,
+          "yielded": false,
+          "held": true
+        },
+        "patched": {
+          "seconds": 0.1003,
+          "yielded": true,
+          "held": true
+        }
+      }
+    ],
+    "control_alerts": []
+  },
+  {
+    "path": "src/backend_data_retrieval/data_retrieval/external_data_retrieval/data_retrieval/poe_api_retrieval/poe_api.py",
+    "cases": [
+      {
+        "line": 203,
+        "rules": [
+          "blocking-sleep"
+        ],
+        "verified": true,
+        "edit": "                        await asyncio.sleep(int(headers[\"Retry-After\"]))",
+        "original": {
+          "seconds": 1.005,
+          "yielded": false,
+          "held": true
+        },
+        "patched": {
+          "seconds": 1.0011,
+          "yielded": true,
+          "held": true
+        }
+      },
+      {
+        "line": 220,
+        "rules": [
+          "blocking-sleep"
+        ],
+        "verified": true,
+        "edit": "                    await asyncio.sleep(",
+        "original": {
+          "seconds": 30.005,
+          "yielded": false,
+          "held": true
+        },
+        "patched": {
+          "seconds": 30.0012,
+          "yielded": true,
+          "held": true
+        }
+      },
+      {
+        "line": 238,
+        "rules": [
+          "blocking-sleep"
+        ],
+        "verified": true,
+        "edit": "                    await asyncio.sleep(int(headers[\"X-Rate-Limit-Ip\"].split(\":\")[1]))",
+        "original": {
+          "seconds": 1.005,
+          "yielded": false,
+          "held": true
+        },
+        "patched": {
+          "seconds": 1.0003,
+          "yielded": true,
+          "held": true
+        }
+      },
+      {
+        "line": 267,
+        "rules": [
+          "blocking-sleep"
+        ],
+        "verified": true,
+        "edit": "                            await asyncio.sleep(int(headers[\"X-Rate-Limit-Ip\"].split(\":\")[1]))",
+        "original": {
+          "seconds": 1.005,
+          "yielded": false,
+          "held": true
+        },
+        "patched": {
+          "seconds": 1.0012,
+          "yielded": true,
+          "held": true
+        }
+      },
+      {
+        "line": 301,
+        "rules": [
+          "blocking-sleep"
+        ],
+        "verified": true,
+        "edit": "                await asyncio.sleep(1)",
+        "original": {
+          "seconds": 1.005,
+          "yielded": false,
+          "held": true
+        },
+        "patched": {
+          "seconds": 1.0012,
+          "yielded": true,
+          "held": true
+        }
+      }
+    ],
+    "control_alerts": []
+  },
+  {
+    "path": "0x01-python_async_function/0-basic_async_syntax.py",
+    "cases": [
+      {
+        "line": 10,
+        "rules": [
+          "blocking-sleep"
+        ],
+        "verified": true,
+        "edit": "    import asyncio\n    await asyncio.sleep(delay)",
+        "original": {
+          "seconds": 0.035,
+          "yielded": false,
+          "held": true
+        },
+        "patched": {
+          "seconds": 0.0311,
+          "yielded": true,
+          "held": true
+        }
+      }
+    ],
+    "control_alerts": []
+  },
+  {
+    "path": "custom_components/airbnk_mqtt/tasmota_device.py",
+    "cases": [
+      {
+        "line": 282,
+        "rules": [
+          "blocking-sleep"
+        ],
+        "verified": true,
+        "edit": "                    import asyncio\n                    await asyncio.sleep(0.5)",
+        "original": {
+          "seconds": 0.5027,
+          "yielded": false,
+          "held": true
+        },
+        "patched": {
+          "seconds": 0.5012,
+          "yielded": true,
+          "held": true
+        }
+      }
+    ],
+    "control_alerts": []
+  },
+  {
+    "path": "python_async_comprehension/0-async_generator.py",
+    "cases": [
+      {
+        "line": 19,
+        "rules": [
+          "blocking-sleep"
+        ],
+        "verified": true,
+        "edit": "        await asyncio.sleep(1)",
+        "original": {
+          "seconds": 1.005,
+          "yielded": false,
+          "held": true
+        },
+        "patched": {
+          "seconds": 1.0012,
+          "yielded": true,
+          "held": true
+        }
+      }
+    ],
+    "control_alerts": []
+  }
+]

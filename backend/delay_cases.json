@@ -1,0 +1,96 @@
+[
+  {
+    "repo": "Path-of-Modifiers/pathofmodifiersapp",
+    "fix": "9b51b2e158f0f4c9b95166cfb440c85591264154",
+    "bad": "73745de146dae8af9d96e690aa919abbd53e7fd9",
+    "path": "src/backend_api/app/tests/api/api_test_rate_limit_base.py",
+    "lines": [
+      65,
+      75
+    ],
+    "bad_hash": "15c45a0f90c49e3b2d718e722eea11f917f7546836a581e3216d824f34e50d4c",
+    "fix_hash": "2a920e2e44e5a4b6246e38d8f35d8ceace74962d25a3a539e965f3d95442e70b"
+  },
+  {
+    "repo": "Path-of-Modifiers/pathofmodifiersapp",
+    "fix": "9b51b2e158f0f4c9b95166cfb440c85591264154",
+    "bad": "73745de146dae8af9d96e690aa919abbd53e7fd9",
+    "path": "src/backend_api/app/tests/api/routes/test_user.py",
+    "lines": [
+      1074
+    ],
+    "bad_hash": "db23d29661cb5e2a9357444f6cbc79aaee1265fc99fa0635a4cd505b381c3ca2",
+    "fix_hash": "1760e8ef35f12bb059c7a0767de9377e4412650b3dda20c63951b296f0613601"
+  },
+  {
+    "repo": "benoitdepaire/python-ml-dali",
+    "fix": "48b3eb690dd8f676c0a09e6de4093068d957bc0a",
+    "bad": "55f77dcd7a443ddd70a41ec8d8154bedfb3e296e",
+    "path": "mldali/controller.py",
+    "lines": [
+      78
+    ],
+    "bad_hash": "3f64acc2609b3eb23014db795190a08a0d6e23a139a16c99f91cd166c2b21604",
+    "fix_hash": "147508ffd93ae7940a34f166d116dc4ddb1fae4043aefc2d9f8f11bf336bf26d"
+  },
+  {
+    "repo": "benoitdepaire/python-ml-dali",
+    "fix": "48b3eb690dd8f676c0a09e6de4093068d957bc0a",
+    "bad": "55f77dcd7a443ddd70a41ec8d8154bedfb3e296e",
+    "path": "mldali/light.py",
+    "lines": [
+      19,
+      25
+    ],
+    "bad_hash": "d820f5d1b39569d4354f59113d616b43528495db5908a0f7cf6aa37541db875a",
+    "fix_hash": "e2b0adee5738984a4536e1ffb5edd141dde16c94950f5874bfc7c5b669799108"
+  },
+  {
+    "repo": "Path-of-Modifiers/pathofmodifiersapp",
+    "fix": "7dac3e868f866d8008998825222433996f7ed264",
+    "bad": "8ea08d24cf2e4d8d7b3718782e625152ee373a78",
+    "path": "src/backend_data_retrieval/data_retrieval/external_data_retrieval/data_retrieval/poe_api_retrieval/poe_api.py",
+    "lines": [
+      203,
+      220,
+      238,
+      267,
+      301
+    ],
+    "bad_hash": "db62c68e9e6e1e5446ff3c734e3d06b091bca3471c379b186a0da011077b8d63",
+    "fix_hash": "3a24786675ce245203d634b45dce8c0ab2c5cbaa1350ffc843a970745e9f513c"
+  },
+  {
+    "repo": "C-Aoudair/alx-backend-python",
+    "fix": "4ec75429ac1a83bcf618b00b1024bd5310423f20",
+    "bad": "ba610b1e2e9d032a84ad4a4e9dd6063b217a27de",
+    "path": "0x01-python_async_function/0-basic_async_syntax.py",
+    "lines": [
+      10
+    ],
+    "bad_hash": "e6476b155bb3c69566e2e0c5becaa74c478815d5e7ee9085da98c0e18148ddee",
+    "fix_hash": "56cfbdb3d88704c0b3e062fb4077474a260b2fdbd63bb9572ea29d21ce717121"
+  },
+  {
+    "repo": "rospogrigio/airbnk_mqtt",
+    "fix": "c7b7cfc1eafd667e566d42c132068f633e565e5e",
+    "bad": "6761cc334de5ad4c245da6c82fdeb7c994444ac2",
+    "path": "custom_components/airbnk_mqtt/tasmota_device.py",
+    "lines": [
+      282
+    ],
+    "bad_hash": "b40c688b4791a09dc32f1596f987771f2b37c38cdf66259fb9994ebea94920d1",
+    "fix_hash": "ac8125800073cdb7bf58faebbf997fd23ee9afd5bff0febcdf8eda47b5215f05"
+  },
+  {
+    "repo": "krisCrossApplesauce/atlas-web_back_end",
+    "fix": "fac497756454bd0f0a25a460342b19ff3661e07b",
+    "bad": "8a6ffb15f5b5366609f739dc2f845ab818680c8f",
+    "path": "python_async_comprehension/0-async_generator.py",
+    "lines": [
+      19
+    ],
+    "bad_hash": "0ba182bbdc1913a5cb91c98374cdf6ce0f7f0a7797f466da427b198b285ccbc9",
+    "fix_hash": "548488136e0b922cd09166eb8b44aacb50e45787cc456567e31730acd5c25aec"
+  }
+]
