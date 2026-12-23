@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH= cd "$(dirname "$0")" && pwd)
+python="$root/backend/.runtime/.venv/bin/python"
+[ -x "$python" ] || python="$root/backend/.venv/bin/python"
+PYTHONPATH="$root/backend" exec "$python" -I -c 'import runpy, sys; sys.path.insert(0,sys.argv.pop(1)); runpy.run_module("app.studio.review_cli",run_name="__main__")' "$root/backend" "$@"

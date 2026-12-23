@@ -2,6 +2,16 @@
 
 Trace a Python or Node error to a specific GitHub revision, inspect the surrounding source, and review automatic checks locally. Designed for one developer on one machine. No paid API, cloud database or hosted worker is required.
 
+## Review a change
+
+Compare committed changes from any coding agent or developer. CodeSage separates new findings from existing ones, highlights possible downstream callers and checks reviewed assertions on both revisions in Docker. After installing the dependencies below, try
+
+```sh
+./codesage review --repo /path/to/project --base main --head HEAD
+```
+
+See the [local review and verification guide](docs/change-review.md) for PRs, JSON reports, suggested patches, first failing commits and benchmark limits.
+
 ## Run
 
 Install Git, Node 22 with npm and either uv or Python 3.10–3.12 with pip. Use SQLite 3.35+ for RETURNING support. On macOS or Linux run from this directory:
