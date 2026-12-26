@@ -73,3 +73,10 @@ class Review(unittest.TestCase):
     def test_invalid_revision(self):
         with self.assertRaises(cli.subprocess.CalledProcessError):
             cli.resolve(self.repo, "--help")
+
+    def test_same_statement_different_function(self):
+        a = self.commit(**{"x.py": "def first():\n    missing()\n"})
+        b = self.commit(**{"x.py": "def second():\n    missing()\n"})
+        r = cli.report(self.repo, a, b)[0]
+        self.assertEqual(len(r["introduced"]), 1)
+        self.assertEqual(len(r["no_longer_reported"]), 1)
