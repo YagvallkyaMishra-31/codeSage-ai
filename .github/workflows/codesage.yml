@@ -18,7 +18,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Review changes
-        uses: YagvallkyaMishra-31/codeSage-ai@df26cee4d174a7b83fefd39c37b7f5ec464a3e2e
+        uses: YagvallkyaMishra-31/codeSage-ai@bfed9606d976cc173a224f46f304035994252232
         with:
           base: ${{ github.event.pull_request.base.sha }}
           head: ${{ github.event.pull_request.head.sha }}

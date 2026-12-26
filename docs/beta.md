@@ -7,7 +7,7 @@ Try one recent change in a Git repository you know well. Compare the results wit
 Use Git, [uv](https://docs.astral.sh/uv/getting-started/installation/) and a checkout with at least two commits. Open a terminal inside your repository. No GitHub login, Docker or AI key is needed for this static check.
 
 ```sh
-uv tool install --python 3.12 "https://github.com/YagvallkyaMishra-31/codeSage-ai/releases/download/v0.2.1-beta.1/codesage_local_review-0.2.1b1-py3-none-any.whl"
+uv tool install --python 3.12 "https://github.com/YagvallkyaMishra-31/codeSage-ai/releases/download/v0.2.1-beta.2/codesage_local_review-0.2.1b2-py3-none-any.whl"
 codesage --version
 ```
 
@@ -27,7 +27,7 @@ Local source stays in your checkout and temporary analysis memory. No automatic 
 
 ## Option 2 · GitHub Actions
 
-Download [codesage.yml](https://github.com/YagvallkyaMishra-31/codeSage-ai/releases/download/v0.2.1-beta.1/codesage.yml). Inspect it and commit it as .github/workflows/codesage.yml in a repository where you can manage workflows. Open or update a non-draft pull request. Read **Actions → CodeSage PR review → Summary**. Findings are advisory. Disable or remove that workflow to stop checks.
+Download [codesage.yml](https://github.com/YagvallkyaMishra-31/codeSage-ai/releases/download/v0.2.1-beta.2/codesage.yml). Inspect it and commit it as .github/workflows/codesage.yml in a repository where you can manage workflows. Open or update a non-draft pull request. Read **Actions → CodeSage PR review → Summary**. Findings are advisory. Disable or remove that workflow to stop checks.
 
 The workflow runs on GitHub-hosted infrastructure. GitHub retains its logs and summary under the repository's permissions. Standard public runners are free. For private or metered use check the owner's allowance first, or use the local CLI. See [deployment details](deployment.md).
 
@@ -38,3 +38,5 @@ The workflow runs on GitHub-hosted infrastructure. GitHub retains its logs and s
 **GitHub issues are public.** Never paste private code, tokens, full reports, logs, project names or identifying details. Use invented examples when necessary. Nothing is submitted until you submit the form. Reviewers can [filter beta reports](https://github.com/YagvallkyaMishra-31/codeSage-ai/issues?q=is%3Aissue%20label%3Apublic-beta). This beta uses opt-in reports only. Absence of feedback does not measure usage.
 
 If the form is unavailable, [open a prefilled issue](https://github.com/YagvallkyaMishra-31/codeSage-ai/issues/new?labels=public-beta&title=%5BBeta%5D+&body=Public+issue+%E2%80%94+remove+private+code%2C+credentials%2C+project+names+and+logs+before+submitting.%0A%0AVersion+and+platform%3A%0A%0AExpected%3A%0A%0AObserved%3A%0A%0AWould+you+use+it+again%3F).
+
+[Beta 2 changes and QA coverage](beta-2-qa.md)

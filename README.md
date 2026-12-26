@@ -1,6 +1,6 @@
 # CodeSage AI
 
-**Public beta** · [Try your own repository](docs/beta.md) · [Download the beta](https://github.com/YagvallkyaMishra-31/codeSage-ai/releases/tag/v0.2.1-beta.1) · [Share feedback](https://github.com/YagvallkyaMishra-31/codeSage-ai/issues/new?template=beta.yml)
+**Public beta** · [Try your own repository](docs/beta.md) · [Download the beta](https://github.com/YagvallkyaMishra-31/codeSage-ai/releases/tag/v0.2.1-beta.2) · [Share feedback](https://github.com/YagvallkyaMishra-31/codeSage-ai/issues/new?template=beta.yml)
 
 [Public website](https://yagvallkyamishra-31.github.io/codeSage-ai/) · [Try the interactive demo](https://yagvallkyamishra-31.github.io/codeSage-ai/#demo)
 
