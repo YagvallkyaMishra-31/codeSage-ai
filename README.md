@@ -1,5 +1,7 @@
 # CodeSage AI
 
+**Public beta** · [Try your own repository](docs/beta.md) · [Download the beta](https://github.com/YagvallkyaMishra-31/codeSage-ai/releases/tag/v0.2.1-beta.1) · [Share feedback](https://github.com/YagvallkyaMishra-31/codeSage-ai/issues/new?template=beta.yml)
+
 [Public website](https://yagvallkyamishra-31.github.io/codeSage-ai/) · [Try the interactive demo](https://yagvallkyamishra-31.github.io/codeSage-ai/#demo)
 
 Trace a Python or Node error to a specific GitHub revision, inspect the surrounding source, and review automatic checks locally. Designed for one developer on one machine. No paid API, cloud database or hosted worker is required.

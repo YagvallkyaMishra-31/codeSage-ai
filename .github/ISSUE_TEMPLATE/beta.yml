@@ -1,0 +1,61 @@
+name: CodeSage public beta feedback
+description: Report a missed bug, false positive, setup problem or a review that helped.
+title: "[Beta] "
+labels: ["public-beta"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue will be public.** Use a short description or an invented example. Never paste private source, secrets, customer data, repository names, full reports or logs. Do not report security vulnerabilities here.
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: What happened?
+      options:
+        - Found a useful issue
+        - Flagged valid code
+        - Missed a bug
+        - Setup or command failed
+        - No findings
+        - Suggestion
+    validations:
+      required: true
+  - type: dropdown
+    id: entry
+    attributes:
+      label: Where did you try it?
+      options:
+        - Local CLI
+        - GitHub Actions
+        - Studio
+        - MCP
+        - Website demo
+    validations:
+      required: true
+  - type: textarea
+    id: experience
+    attributes:
+      label: What did you expect and what happened?
+      description: Include a rule ID or a minimal, made-up example if useful. For setup issues mention OS and tool versions.
+    validations:
+      required: true
+  - type: input
+    id: summary
+    attributes:
+      label: Optional version and counts
+      description: Copy only the optional counts line from codesage beta, or enter your version.
+  - type: dropdown
+    id: return
+    attributes:
+      label: Would you use it on your next change?
+      options:
+        - "Yes"
+        - "Maybe"
+        - "No"
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Before publishing
+      options:
+        - label: I checked that this public issue contains no private code, credentials or identifying project data.
+          required: true

@@ -60,6 +60,30 @@ def smoke():
             text=True,
         )
         assert "B023" in json.loads(output)["result"]["content"][0]["text"]
+        beta = subprocess.run(
+            ["codesage", "beta"], cwd=repo, capture_output=True, text=True
+        )
+        assert (
+            beta.returncode == 1
+            and "B023" in beta.stdout
+            and "template=beta.yml" in beta.stdout
+        )
+        assert "lib.py" not in beta.stdout.split("Optional feedback")[-1]
+        no_diff = subprocess.run(
+            ["codesage", "beta", "--base", "HEAD"],
+            cwd=repo,
+            capture_output=True,
+            text=True,
+        )
+        assert no_diff.returncode == 2 and "No branch commits" in no_diff.stderr
+        (repo / "private-notes.md").write_text("private project information")
+        commit()
+        docs = subprocess.run(
+            ["codesage", "beta"], cwd=repo, text=True, capture_output=True
+        )
+        assert docs.returncode == 2 and "No changed source" in docs.stdout
+        assert "private-notes.md" not in docs.stdout.split("Optional feedback")[-1]
+        assert "An analyzer failed" not in docs.stdout
         print("Installed CLI and MCP passed on Python and TypeScript")
 
 
