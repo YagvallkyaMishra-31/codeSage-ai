@@ -2,6 +2,10 @@
 
 Trace a Python or Node error to a specific GitHub revision, inspect the surrounding source, and review automatic checks locally. Designed for one developer on one machine. No paid API, cloud database or hosted worker is required.
 
+## Run on GitHub
+
+[Install the CodeSage PR review workflow](docs/deployment.md) to run static comparisons on standard GitHub-hosted Linux runners. The default policy is advisory. The maintainer’s computer can stay off. For private repositories check GitHub Actions quotas before enabling.
+
 ## Review a change
 
 Compare committed changes from any coding agent or developer. CodeSage separates new findings from existing ones, highlights possible downstream callers and checks reviewed assertions on both revisions in Docker. After installing the dependencies below, try

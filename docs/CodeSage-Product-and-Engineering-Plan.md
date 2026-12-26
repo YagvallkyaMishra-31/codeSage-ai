@@ -1,6 +1,6 @@
 # CodeSage AI | Product and engineering plan
 
-**Proposed v1 · Senior engineer handoff · No implementation changes**
+**Engineering handoff · See deployment decision below**
 
 A developer connects a GitHub repository once. CodeSage maps the selected revision, automatically checks it for observable defects and helps the developer investigate a specific failure while the broader scan runs. The measure of success is how quickly a developer can verify a cause and decide on a fix.
 
@@ -136,3 +136,19 @@ These are targets to validate, not measurements of current performance. Freeze f
 Measure time to first usable index, diagnosis latency, inference cost and user-rated correctness by repository size. Set latency and cost budgets after benchmarking on the intended hardware. Review misses and false positives before adding features.
 
 **First demo** — run CodeSage against a pinned copy of its own backend. Show the repository map, paste the SQLite failure, navigate between the commit and database wrapper, inspect the proposed fix and regression test, then reload the saved investigation. Separately show automatic detection on a seeded defect and its clean twin. The traceback-assisted diagnosis and unprompted scan are evaluated independently.
+
+## Deployment decision · GitHub-hosted checks and local diagnostics
+
+**Primary release:** distribute CodeSage as a version-pinned GitHub Action. Each adopting repository runs a fresh standard Ubuntu runner on pull requests. Use the read-only contents permission, a bounded job duration, a trusted analyzer version and a GitHub step summary. Review the common ancestor and head commits. Never run the PR's installation scripts, tests, model, or modified checker in this static review. Start advisory. Enable blocking only after the repository owner reviews coverage and false positives.
+
+**Local release:** retain the CLI, MCP, Studio, optional Ollama and opt-in Docker for private investigations and runtime evidence on the developer's machine. The maintainer's laptop must be able to stay powered off. No personal tunnel, self-hosted runner, shared database, hosted model or central FastAPI deployment. The old Render blueprint is outside this deployment path.
+
+**Cost and privacy:** use standard public GitHub-hosted runners. For private repositories the adopting owner must review quotas and budgets or choose local-only use. Never collect source or telemetry centrally. GitHub stores the workflow logs and summary under repository access rules. Do not upload raw source or test scripts. See [GitHub billing](https://docs.github.com/en/actions/concepts/billing-and-usage).
+
+**Alternatives considered:** a centralized SaaS would need compute, user isolation and operational funding. A browser-only engine would lose the current Python and Docker workflow. Local installation alone adds setup friction. Use static hosting later for documentation and a sample report viewer only.
+
+**Release sequence**
+1. Validate the hosted action on a standard runner and publish a SHA-pinned consumer workflow with least privilege. Confirm that a deliberate new diagnostic and an unsupported change have different outcomes.
+2. Pilot the pinned workflow on a public PR, including edits to the checker itself. Confirm a new push cancels superseded checks. Keep PR comments and runtime execution out of the default workflow.
+3. Measure runner time, false positives and skipped coverage on independent projects. Preserve the original diagnosis, bug detection and repair gates. A successful static job does not count as runtime reproduction.
+4. Ship signed or integrity-checked CLI distributions, guided MCP setup and an independent static documentation site after pilot feedback. Keep public and local paths usable without paid inference.
