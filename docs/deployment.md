@@ -23,3 +23,11 @@ Strict mode also blocks unsupported changed paths such as Markdown files. Output
 - To stop future checks, disable the workflow in the adopting repository. To roll back, restore a previous reviewed action SHA. To upgrade, change the pin in a reviewed pull request after the distribution tests pass. No automatic publication to GitHub Marketplace is needed.
 - [Hosted validation](https://github.com/YagvallkyaMishra-31/codeSage-ai/actions/runs/51977392201) exercised the composite action on Ubuntu and tested advisory, findings and strict policies on temporary Python and TypeScript revisions. This validates deployment mechanics. It is separate from the [accuracy evidence](accuracy/README.md).
 - The legacy Render blueprint is not used. The next distribution work is a public PR pilot, a packaged CLI and a static demo. No machine should expose its local Studio, SQLite data or Ollama endpoint publicly.
+
+## Pilot and standalone package
+
+[PR #1](https://github.com/YagvallkyaMishra-31/codeSage-ai/pull/1) exercised the original pinned workflow on a real change in CodeSage itself. The [PR check](https://github.com/YagvallkyaMishra-31/codeSage-ai/actions/runs/51978409125) and [post-merge scanner validation](https://github.com/YagvallkyaMishra-31/codeSage-ai/actions/runs/51978546572) passed. The consumer workflow now pins the tested merge. External pilots and cancellation on rapid updates still need validation.
+
+For an isolated installation from a checked-out release run `uv tool install .` from the root, then `codesage setup-js` for JavaScript and TypeScript. Alternatively run `python -m pip install .` in a dedicated virtual environment. For MCP use the installed executable with arguments `mcp --repo /absolute/path`. The CLI stores optional memory and parser files under SAGE_HOME or ~/.codesage. Setup replaces node_modules in its dedicated parser directory. Studio continues using its separate workspace.
+
+Build a source distribution and wheel with `uv build`. Install the wheel into an empty environment, activate it, run `codesage setup-js`, then run `python ci/test_installed.py`. This checks the packaged parser and both entrypoints from a temporary checkout. No public Python package registry is required.

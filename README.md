@@ -2,6 +2,18 @@
 
 Trace a Python or Node error to a specific GitHub revision, inspect the surrounding source, and review automatic checks locally. Designed for one developer on one machine. No paid API, cloud database or hosted worker is required.
 
+## Install the standalone CLI
+
+Use Python 3.12 and Git. With [uv](https://docs.astral.sh/uv/) installed, run
+
+```sh
+uv tool install "git+https://github.com/YagvallkyaMishra-31/codeSage-ai.git@main"
+codesage setup-js
+codesage review --repo /path/to/project --base main --head HEAD
+```
+
+The setup-js step requires Node 22 and npm and is optional for Python-only projects. It installs the pinned TypeScript parser under ~/.codesage. Incomplete analysis is reported if the parser is missing. The CLI includes the read-only MCP tool. The web dashboard uses the separate source launcher below. For reproducible installs replace main with a reviewed commit SHA.
+
 ## Run on GitHub
 
 [Install the CodeSage PR review workflow](docs/deployment.md) to run static comparisons on standard GitHub-hosted Linux runners. The default policy is advisory. The maintainer’s computer can stay off. For private repositories check GitHub Actions quotas before enabling.

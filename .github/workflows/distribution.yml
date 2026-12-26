@@ -2,7 +2,7 @@ name: Validate CodeSage distribution
 on:
   push:
     branches: [main]
-    paths: ['action.yml', 'ci/**', '.github/workflows/distribution.yml', 'backend/app/studio/**', 'frontend/inspect.cjs']
+    paths: ['pyproject.toml', 'action.yml', 'ci/**', '.github/workflows/distribution.yml', 'backend/app/studio/**', 'frontend/inspect.cjs']
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,3 +21,11 @@ jobs:
           head: ${{ github.sha }}
       - name: Verify static detection and policy handling
         run: NODE_PATH="$PWD/ci/node_modules" backend/.runtime/.venv/bin/python ci/test_action.py
+      - name: Install CLI in a clean environment and test both entrypoints
+        run: |
+          python -m venv "$RUNNER_TEMP/installed"
+          source "$RUNNER_TEMP/installed/bin/activate"
+          export SAGE_HOME="$RUNNER_TEMP/test-home"
+          python -m pip install .
+          codesage setup-js
+          python ci/test_installed.py

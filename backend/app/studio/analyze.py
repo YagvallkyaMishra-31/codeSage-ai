@@ -9,7 +9,9 @@ from pathlib import Path
 from collections import defaultdict
 
 JS = (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs")
-FRONT = Path(__file__).resolve().parents[3] / "frontend"
+PARSER = Path(__file__).with_name("inspect.cjs")
+if not PARSER.exists():
+    PARSER = Path(__file__).resolve().parents[3] / "frontend" / "inspect.cjs"
 
 
 def finding(line, title, fix, rule, level="Likely", reason="", test=""):
@@ -165,7 +167,7 @@ def inspect_file(path, code, metadata=None):
     if path.endswith(".py"):
         return python_info(code, path, metadata)
     r = subprocess.run(
-        ["node", str(FRONT / "inspect.cjs"), path],
+        ["node", str(PARSER), path],
         input=code,
         text=True,
         capture_output=True,
