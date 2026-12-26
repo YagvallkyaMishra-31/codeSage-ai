@@ -31,3 +31,9 @@ Strict mode also blocks unsupported changed paths such as Markdown files. Output
 For an isolated installation from a checked-out release run `uv tool install .` from the root, then `codesage setup-js` for JavaScript and TypeScript. Alternatively run `python -m pip install .` in a dedicated virtual environment. For MCP use the installed executable with arguments `mcp --repo /absolute/path`. The CLI stores optional memory and parser files under SAGE_HOME or ~/.codesage. Setup replaces node_modules in its dedicated parser directory. Studio continues using its separate workspace.
 
 Build a source distribution and wheel with `uv build`. Install the wheel into an empty environment, activate it, run `codesage setup-js`, then run `python ci/test_installed.py`. This checks the packaged parser and both entrypoints from a temporary checkout. No public Python package registry is required.
+
+## Public website
+
+[CodeSage on GitHub Pages](https://yagvallkyamishra-31.github.io/codeSage-ai/) serves only the static contents of website/. Pushes to main affecting the site or demo checks run the [Pages workflow](../.github/workflows/pages.yml). The deployment job uses GitHub's short-lived identity. No DNS, billing credentials, personal server, third-party fonts, model or analytics service are required.
+
+Preview with `python3 -m http.server 8080 --directory website` and run `node ci/test-demo.cjs` to check the examples. The browser displays and executes predetermined JavaScript functions with fixed input sets. Explanations and suggested edits are authored examples, separate from actual repository analysis. Never put credentials, repository archives or user reports under website/.

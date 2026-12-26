@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>CodeSage AI — Independent review for AI-generated code</title>
+    <meta
+      name="description"
+      content="Compare Git revisions, trace regressions and verify fixes with CodeSage AI. Try a browser demo, install the CLI or add a GitHub Actions review."
+    />
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./style.css" />
+    <script defer src="./examples.js"></script>
+    <script defer src="./demo.js"></script>
+  </head>
+  <body>
+    <svg style="display: none" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="gh" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="M12 .7a11.6 11.6 0 0 0-3.7 22.6c.6.1.8-.2.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0C17.4 4.8 18.4 5.1 18.4 5.1c.6 1.7.2 2.9.1 3.2a4.7 4.7 0 0 1 1.2 3.2c0 4.5-2.8 5.5-5.4 5.8.4.4.8 1.1.8 2.2v3.2c0 .4.2.7.8.6A11.6 11.6 0 0 0 12 .7Z"
+        />
+      </symbol>
+      <symbol id="branch" viewBox="0 0 24 24">
+        <circle cx="6" cy="5" r="3" />
+        <circle cx="18" cy="6" r="3" />
+        <circle cx="6" cy="19" r="3" />
+        <path d="M6 8v8m12-7q0 7-12 7" />
+      </symbol>
+      <symbol id="play" viewBox="0 0 24 24">
+        <path d="m6 4 13 8-13 8z" />
+      </symbol>
+      <symbol id="terminal" viewBox="0 0 24 24">
+        <path d="m4 6 6 6-6 6m9 0h7" />
+      </symbol>
+      <symbol id="check" viewBox="0 0 24 24">
+        <path d="m5 12 5 5L20 7" />
+      </symbol>
+      <symbol id="copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="13" height="13" rx="2" />
+        <path d="M15 4V3H3v12h1" />
+      </symbol>
+    </svg>
+    <a class="skip" href="#demo">Skip to demo</a>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="./"
+          ><img src="./mark.svg" width="36" height="36" alt="" />CodeSage
+          <span>AI</span></a
+        >
+        <nav aria-label="Main">
+          <a href="#demo">Live demo</a><a href="#how">How it works</a
+          ><a href="#install">Install</a
+          ><a
+            href="https://github.com/YagvallkyaMishra-31/codeSage-ai/tree/main/docs"
+            >Docs ↗</a
+          >
+        </nav>
+        <a
+          class="button source"
+          href="https://github.com/YagvallkyaMishra-31/codeSage-ai"
+          ><svg><use href="#gh" /></svg>GitHub</a
+        >
+      </div>
+    </header>
+    <main>
+      <div class="stage">
+        <section class="hero">
+          <div class="wire left" aria-hidden="true"></div>
+          <div class="wire right" aria-hidden="true"></div>
+          <a href="#install" class="release"
+            ><i></i> Open source <span>·</span> v0.2.0</a
+          >
+          <h1>Catch regressions<br /><em>before you merge.</em></h1>
+          <p>
+            CodeSage independently reviews AI-generated changes, traces what
+            broke, and helps you verify the fix.
+          </p>
+          <div class="actions">
+            <a class="button primary" href="#demo"
+              ><svg><use href="#play" /></svg>Try live demo</a
+            ><a class="button" href="#install"
+              ><svg><use href="#terminal" /></svg>Install CLI</a
+            >
+          </div>
+        </section>
+        <section
+          class="wrap console"
+          id="demo"
+          aria-label="Interactive regression demo"
+        >
+          <div class="top">
+            <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <span class="consoleTitle"
+              ><svg><use href="#branch" /></svg>Change review</span
+            ><span class="live"><i></i> Interactive demo</span>
+          </div>
+          <div class="switcher" role="group" aria-label="Example">
+            <button aria-pressed="true">Discount logic</button
+            ><button aria-pressed="false">Loop capture</button
+            ><button aria-pressed="false">Input validation</button>
+          </div>
+          <div class="workspace">
+            <div class="file">
+              <div class="filename">
+                <b>JS</b><span id="path"></span><span id="count"></span>
+              </div>
+              <pre id="code" tabindex="0" aria-label="Code changes"></pre>
+              <div class="try">
+                <label for="sample">Test input</label
+                ><select id="sample"></select>
+              </div>
+            </div>
+            <div class="result">
+              <div class="eyebrow">Review findings</div>
+              <div aria-live="polite">
+                <strong id="state"></strong>
+                <h2 id="title"></h2>
+                <p id="reason"></p>
+                <div id="outcome"></div>
+              </div>
+              <button id="run" class="button primary"></button
+              ><button id="reset">Reset</button>
+            </div>
+          </div>
+        </section>
+        <p class="note">
+          Prepared examples with real browser tests. No repository access or
+          installation required.
+        </p>
+      </div>
+      <section class="wrap section" id="how">
+        <div class="eyebrow">How it works</div>
+        <h2>From code change to evidence</h2>
+        <div class="steps">
+          <article>
+            <svg><use href="#branch" /></svg>
+            <h3>Compare revisions</h3>
+            <p>
+              Review a pull request or two local commits. Separate new findings
+              from existing issues and see possible callers.
+            </p>
+          </article>
+          <article>
+            <svg><use href="#terminal" /></svg>
+            <h3>Reproduce the failure</h3>
+            <p>
+              Run the same assertion on both revisions in isolated Docker
+              containers. Investigate the first failing commit.
+            </p>
+          </article>
+          <article>
+            <svg><use href="#check" /></svg>
+            <h3>Check the repair</h3>
+            <p>
+              Review a proposed diff, then verify the edited commit against the
+              failing test and your controls.
+            </p>
+          </article>
+        </div>
+        <a
+          class="textlink"
+          href="https://github.com/YagvallkyaMishra-31/codeSage-ai/tree/main/docs/accuracy"
+          >Explore benchmark results and limitations ↗</a
+        >
+      </section>
+      <section class="wrap section" id="install">
+        <div class="eyebrow">Get started</div>
+        <h2>Run CodeSage your way</h2>
+        <div class="options">
+          <div>
+            <h3>Local CLI</h3>
+            <p>
+              Use Python 3.12, Git and uv. Run these commands in a project with
+              a main branch. For JavaScript or TypeScript, install Node 22 and
+              run <code>codesage setup-js</code> before reviewing.
+            </p>
+            <div class="command">
+              <pre id="cmd">
+uv tool install "git+https://github.com/YagvallkyaMishra-31/codeSage-ai.git@69ee4082461a10df0e5d48e7b2458b065f68f4ef"
+codesage review --base main --head HEAD</pre
+              >
+              <button id="copyCmd" aria-label="Copy CLI commands">
+                <svg><use href="#copy" /></svg>
+              </button>
+            </div>
+            <p id="copied" role="status"></p>
+            <a
+              class="textlink"
+              href="https://github.com/YagvallkyaMishra-31/codeSage-ai/blob/main/docs/change-review.md"
+              >CLI, Docker and MCP guide ↗</a
+            >
+          </div>
+          <div>
+            <h3>GitHub Actions</h3>
+            <p>
+              Add the workflow to your repository for automatic static reviews
+              on pull requests. No AI key, Docker or personal server required.
+            </p>
+            <a
+              class="textlink"
+              href="https://github.com/YagvallkyaMishra-31/codeSage-ai/blob/main/docs/deployment.md"
+              >Set up GitHub Actions ↗</a
+            >
+            <p>
+              Standard hosted runners are free for public repositories. Check
+              your GitHub allowance for private projects.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap bar">
+      <a class="brand" href="./"
+        ><img src="./mark.svg" width="28" height="28" alt="" />CodeSage
+        <span>AI</span></a
+      ><a href="#demo">Back to demo ↑</a>
+    </footer>
+  </body>
+</html>

@@ -1,5 +1,7 @@
 # CodeSage AI
 
+[Public website](https://yagvallkyamishra-31.github.io/codeSage-ai/) · [Try the interactive demo](https://yagvallkyamishra-31.github.io/codeSage-ai/#demo)
+
 Trace a Python or Node error to a specific GitHub revision, inspect the surrounding source, and review automatic checks locally. Designed for one developer on one machine. No paid API, cloud database or hosted worker is required.
 
 ## Install the standalone CLI
