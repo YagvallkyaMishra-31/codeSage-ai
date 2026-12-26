@@ -1,0 +1,8 @@
+{
+  "name": "codesage-ci",
+  "version": "1.0.0",
+  "dependencies": {
+    "typescript": "5.8.3"
+  },
+  "private": true
+}
