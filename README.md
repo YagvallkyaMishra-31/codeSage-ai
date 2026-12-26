@@ -89,3 +89,5 @@ ruff check app/studio tests
 ```
 
 See the [product and engineering roadmap](docs/CodeSage-Product-and-Engineering-Plan.md) for planned capabilities and evaluation targets. Targets are not measured release results.
+
+Open [Review changes](http://127.0.0.1:8765/#review) after starting Studio to compare saved commits, generate a baseline test in Docker or import a CLI report. The [integration guide](docs/change-review.md) covers read-only MCP access and optional GitHub PR summaries.

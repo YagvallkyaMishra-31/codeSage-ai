@@ -36,6 +36,27 @@ class Workspace(unittest.TestCase):
         worker.run(store.project(pid), fixture(files))
         return api.details(pid)
 
+    def test_change_review(self):
+        a = self.scan(
+            {"app.py": "import asyncio\nasync def run():\n    await asyncio.sleep(1)\n"}
+        )
+        b = self.scan({"app.py": "import time\nasync def run():\n    time.sleep(1)\n"})
+        payload = dict(head=b["id"], base=a["id"], suggest=True)
+        r = self.client.post("/api/review", json=payload).json()
+        self.assertIn("await asyncio.sleep", r["introduced"][0]["unverified_diff"])
+        self.assertEqual(r["tests"], [])
+        self.assertEqual(r["decision"], "Review required")
+        with patch("app.studio.review_cli.check", side_effect=ValueError):
+            r = self.client.post(
+                "/api/review", json=dict(payload, script="assert False")
+            ).json()
+            self.assertEqual(r["tests"][0]["state"], "inconclusive")
+        with store.db() as c:
+            c.execute(
+                "update projects set name='different/repo' where id=?", (b["id"],)
+            )
+        self.assertEqual(self.client.post("/api/review", json=payload).status_code, 422)
+
     def test_inventory_restart_and_isolation(self):
         p = self.scan(
             {

@@ -62,3 +62,39 @@ python backend/review_benchmark.py backend/data/accuracy/delays
 The second command replays eight hash-checked [historical file pairs](accuracy/delays/README.md) in a temporary Git repository. It combines files from five known projects and places corrected files first to simulate regression. The intermediate commit adds an empty file. These are constructed history transitions, not the original upstream commit graph. The benchmark checks the local first failing revision, then compares the historical failures with the upstream corrections and separately applies one generated diff.
 
 Observed on the local Python 3.12 Alpine Docker image, the scan identified 14 newly introduced blocking sleeps and generated 14 independent previews. The upstream comparison removed all 14 reports. One heartbeat test on wait_random failed on the historical implementation and passed on both the upstream correction and CodeSage's independently generated patch. The latter removed one diagnostic, leaving 13 existing ones. This is a regression suite on known examples, not a fresh accuracy estimate.
+
+## Studio dashboard
+
+Open **Review changes** in Studio. Choose two finished snapshots of one repository, then select Compare. Import different full commit URLs on the home page if only one revision is available. Alternatively load a local CLI JSON report (up to 12 MiB). The report viewer runs in the browser. Imported reports are claims from the report author, without signature verification.
+
+Use the finding groups to distinguish introduced issues from earlier ones, inspect potential callers and download unverified patch suggestions. Snapshot comparison uses stored source, so renames appear as removal and addition. Unsupported file contents are unavailable for comparison. Use the CLI for Git rename detection and complete changed-path lists. Rescan both snapshots with the same analyzer version before comparing.
+
+Expand the Docker panel to run one assertion script against both revisions. You can also generate a test by naming a function and supplying its JSON argument array. This executes the base module in Docker twice. Check the captured output against intended behavior and edit the assertion before running on both commits. A changed output may be intentional. Output equality alone cannot detect changes in side effects, scheduling or timing.
+
+## Generate a characterization test locally
+
+Use a trusted module with a deterministic JSON result, a top-level Python function or a named CommonJS export. Relative imports and third-party dependencies may require a manually written test. The generated script may contain private input and output. Keep it local.
+
+```sh
+./codesage review --repo "$project" --base main --generate src/pricing.py total '[100, 20]' > /tmp/pricing_check.py
+./codesage review --repo "$project" --base main --head HEAD --test /tmp/pricing_check.py
+```
+
+## Read-only MCP access
+
+Use an absolute executable path with a local stdio client. The single tool review_changes accepts base and optionally head. It returns a static Markdown report. Agents cannot supply another checkout, execute tests, publish comments or edit files through this tool. Only connect a client authorized to read the selected repository. The client may forward results to its own model provider.
+
+```json
+{"mcpServers":{"codesage":{"command":"/absolute/path/to/codeSage-ai/codesage","args":["mcp","--repo","/absolute/path/to/project"]}}}
+```
+
+## Optional GitHub summary
+
+After fetching the PR and checking the report locally, adding --post-to OWNER/REPO to a review with --pr NUMBER explicitly publishes one summary through the authenticated GitHub CLI. Each invocation posts a new comment. It checks the open PR head and merge base before sending commit IDs, totals and test states. No source excerpts or test scripts are included. Avoid passing the flag when previewing. A review can exit 1 or 2 even after publication.
+
+## Integration validation
+
+- The dashboard was exercised in Chrome using the historical wait_random file pair. It displayed the diff, generated a baseline example, reproduced the scheduling failure with a separate heartbeat assertion and loaded a CLI report at mobile width.
+- Python and Node baseline generation ran in local Docker. The existing boltons and is-number targeted repair checks passed, along with the eight-file history replay. These are known regression cases.
+- The MCP tool was invoked over stdio against two CodeSage commits. GitHub publication was tested with simulated responses only.
+- The independent multi-category holdout and external usability pilot remain open. These integration checks do not establish generalized accuracy.

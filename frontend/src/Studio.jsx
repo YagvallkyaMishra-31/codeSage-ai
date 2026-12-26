@@ -1,3 +1,4 @@
+import ChangeReview from "./ChangeReview";
 import PatchReview from "./PatchReview";
 import { createElement } from "react";
 import { useState, useEffect, useCallback } from "react";
@@ -110,6 +111,7 @@ export default function Studio() {
             </span>
             CodeSage
           </a>
+          <a href="#review">Review changes</a>
           <details>
             <summary>
               <i className={model?.available ? "online" : ""} />
@@ -130,7 +132,9 @@ export default function Studio() {
       </header>
       <main>
         {(error || message) && <p className="notice">{error || message}</p>}
-        {id ? (
+        {id === "review" ? (
+          <ChangeReview repos={repos || []} api={api} />
+        ) : id ? (
           <Workspace
             key={id}
             {...{ id, tab, hid, model, connect, busy, refresh }}

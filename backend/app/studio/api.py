@@ -1,3 +1,4 @@
+from .review_api import router as review_router
 from typing import Literal
 import hashlib
 from .agent import investigate
@@ -51,6 +52,7 @@ async def lifespan(app):
 
 
 app = FastAPI(lifespan=lifespan)
+app.include_router(review_router)
 app.add_middleware(
     TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"]
 )

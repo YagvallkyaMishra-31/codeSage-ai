@@ -329,6 +329,49 @@ def markdown(r):
     return "\n".join(lines)
 
 
+def suggestions(r, new):
+    files = sources(new)
+    for issue in r["introduced"][:20]:
+        path, number = issue["path"], issue["line"]
+        try:
+            edits, _ = patches.suggest(
+                files,
+                dict(
+                    question=issue["title"],
+                    refs=[dict(path=path, line=number, kind="Trace frame")],
+                ),
+            )
+            if len(edits) != 1 or edits[0]["start"] != number:
+                continue
+            diff, edited = patches.preview(files, edits)
+            if any(
+                d["rule"] == issue["rule"] and d["line"] == number
+                for d in analyze.inspect_file(path, edited[path])[2]
+            ):
+                continue
+            issue["unverified_diff"] = diff
+        except (ValueError, RuntimeError, subprocess.SubprocessError):
+            continue
+
+
+def decide(r, command):
+    states = {t["state"] for t in r["tests"]}
+    blocked = "reproduced regression" in states or bool(r["introduced"])
+    unknown = (
+        r["incomplete"]
+        or "inconclusive" in states
+        or (command == "verify" and "targeted fix passed" not in states)
+    )
+    r["decision"] = (
+        "Review required"
+        if blocked
+        else "Incomplete"
+        if unknown
+        else "No new issues observed in checked scope"
+    )
+    return 1 if blocked else 2 if unknown else 0
+
+
 def main():
     parser = argparse.ArgumentParser(prog="codesage", description=__doc__)
     parser.add_argument("command", choices=["review", "verify", "investigate"])
@@ -353,7 +396,45 @@ def main():
         help="Include unverified rule-based diffs in local JSON",
     )
     parser.add_argument("--json", action="store_true")
+    parser.add_argument(
+        "--post-to",
+        metavar="OWNER/REPO",
+        help="Publish a summary to the specified GitHub PR",
+    )
+    parser.add_argument(
+        "--generate",
+        nargs=3,
+        metavar=("SOURCE", "FUNCTION", "JSON_ARGS"),
+        help="Execute a baseline function twice in Docker and print a characterization test",
+    )
     args = parser.parse_args()
+    if args.post_to and not args.pr:
+        parser.error("--post-to requires --pr")
+    if args.generate:
+        from .behavior import generate
+
+        if (
+            args.command != "review"
+            or args.post_to
+            or args.pr
+            or args.test
+            or args.json
+        ):
+            parser.error(
+                "Use review --base REF --generate PATH FUNCTION JSON_ARGS alone"
+            )
+        path, name, arguments = args.generate
+        repo = Path(git(args.repo, "rev-parse", "--show-toplevel").decode().strip())
+        print(
+            generate(
+                sources(snapshot(repo, resolve(repo, args.base))),
+                path,
+                name,
+                json.loads(arguments),
+            ),
+            end="",
+        )
+        return 0
     if args.suggest and not args.json:
         parser.error("--suggest requires --json")
     args.repo = Path(git(args.repo, "rev-parse", "--show-toplevel").decode().strip())
@@ -373,28 +454,7 @@ def main():
         )
     r, old, new = report(args.repo, args.base, args.head)
     if args.suggest:
-        files = sources(new)
-        for issue in r["introduced"][:20]:
-            path, number = issue["path"], issue["line"]
-            try:
-                edits, _ = patches.suggest(
-                    files,
-                    dict(
-                        question=issue["title"],
-                        refs=[dict(path=path, line=number, kind="Trace frame")],
-                    ),
-                )
-                if len(edits) != 1 or edits[0]["start"] != number:
-                    continue
-                diff, edited = patches.preview(files, edits)
-                if any(
-                    d["rule"] == issue["rule"] and d["line"] == number
-                    for d in analyze.inspect_file(path, edited[path])[2]
-                ):
-                    continue
-                issue["unverified_diff"] = diff
-            except (ValueError, RuntimeError, subprocess.SubprocessError):
-                continue
+        suggestions(r, new)
     for path in args.test:
         if path.suffix not in (".py", ".js", ".cjs"):
             parser.error("choose Python or Node tests")
@@ -417,22 +477,13 @@ def main():
         r["tests"].append(evidence)
     if args.remember:
         remember(args.repo, r)
-    states = {t["state"] for t in r["tests"]}
-    blocked = "reproduced regression" in states or bool(r["introduced"])
-    unknown = (
-        r["incomplete"]
-        or "inconclusive" in states
-        or (args.command == "verify" and "targeted fix passed" not in states)
-    )
-    r["decision"] = (
-        "Review required"
-        if blocked
-        else "Incomplete"
-        if unknown
-        else "No new issues observed in checked scope"
-    )
+    status = decide(r, args.command)
+    if args.post_to:
+        from .publish import post
+
+        post(args.post_to, args.pr, r)
     print(json.dumps(r, indent=2) if args.json else markdown(r))
-    return 1 if blocked else 2 if unknown else 0
+    return status
 
 
 if __name__ == "__main__":
