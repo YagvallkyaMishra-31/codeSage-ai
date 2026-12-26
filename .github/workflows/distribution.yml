@@ -2,7 +2,7 @@ name: Validate CodeSage distribution
 on:
   push:
     branches: [main]
-    paths: ['pyproject.toml', 'action.yml', 'ci/**', '.github/workflows/distribution.yml', 'backend/app/studio/**', 'frontend/inspect.cjs']
+    paths: ['pyproject.toml', 'action.yml', 'ci/**', '.github/workflows/distribution.yml', 'backend/app/studio/**', 'frontend/**', 'backend/tests/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,3 +29,15 @@ jobs:
           python -m pip install .
           codesage setup-js
           python ci/test_installed.py
+      - name: Build Studio and check review evidence in Chrome
+        run: |
+          npm ci --prefix frontend --ignore-scripts
+          npm run lint --prefix frontend
+          npm run build --prefix frontend
+          npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          NODE_PATH="$RUNNER_TEMP/browser/node_modules" node ci/test-stale.cjs
+      - name: Run backend regressions
+        working-directory: backend
+        run: |
+          .runtime/.venv/bin/python -m pip install -r local.txt
+          .runtime/.venv/bin/python -m unittest discover -s tests

@@ -2,7 +2,7 @@ from .review_api import router as review_router
 from typing import Literal
 import hashlib
 from .agent import investigate
-from .patches import suggest, preview
+from .patches import suggest, preview, reviewed_draft
 from .verify import verify
 from .reason import redact
 import subprocess
@@ -351,8 +351,13 @@ def patch_report(pid: int, hid: int, req: Proposal):
         )
     try:
         script = req.script
-        if req.mode in ("rules", "ai"):
-            edits, script = suggest(files, answer, req.mode == "ai")
+        origin = req.mode
+        if req.mode == "ai":
+            edits, script, origin = reviewed_draft(files, answer, req.runner)
+            if req.script.strip():
+                script = req.script
+        elif req.mode == "rules":
+            edits, script = suggest(files, answer)
         else:
             edits = [e.model_dump() for e in req.edits]
         allowed = {r["path"] for r in answer["refs"]}
@@ -362,6 +367,7 @@ def patch_report(pid: int, hid: int, req: Proposal):
         digest = hashlib.sha256((p["sha"] + diff).encode()).hexdigest()
         result = dict(
             diff=diff,
+            origin=origin,
             edits=edits,
             digest=digest,
             sha=p["sha"],

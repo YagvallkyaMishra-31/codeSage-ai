@@ -34,6 +34,7 @@ function Results({ r }) {
           <h2>{r.decision}</h2>
         </div>
         <button
+          disabled={!!r.stale}
           onClick={() =>
             save("codesage-review.json", JSON.stringify(r, null, 2))
           }
@@ -47,7 +48,14 @@ function Results({ r }) {
         </p>
       )}
       <h3>Runtime evidence</h3>
-      {!r.tests.length && <p>Static analysis only. No tests ran.</p>}
+      {r.stale ? (
+        <p role="status">
+          Previous runtime evidence cleared. Rerun the test or compare again to
+          export static findings only.
+        </p>
+      ) : (
+        !r.tests.length && <p>Static analysis only. No tests ran.</p>
+      )}
       {r.tests.map((t, i) => (
         <article key={i}>
           <strong>{t.state}</strong>{" "}
@@ -139,6 +147,18 @@ export default function ChangeReview({ repos, api }) {
   const options = eligible.filter(
     (p) => p.name === target?.name && p.id !== target.id,
   );
+  function invalidateRuntime() {
+    setReport((previous) =>
+      previous?.tests.length
+        ? {
+            ...previous,
+            tests: [],
+            stale: true,
+            decision: "Test changed · run again",
+          }
+        : previous,
+    );
+  }
   async function draft(event) {
     event.preventDefault();
     setBusy(true);
@@ -149,6 +169,7 @@ export default function ChangeReview({ repos, api }) {
         ...inputs,
         base: Number(base),
       });
+      invalidateRuntime();
       setRunner(result.runner);
       setScript(result.script);
     } catch (e) {
@@ -333,7 +354,10 @@ export default function ChangeReview({ repos, api }) {
           <select
             aria-label="Runtime"
             value={runner}
-            onChange={(e) => setRunner(e.target.value)}
+            onChange={(e) => {
+              invalidateRuntime();
+              setRunner(e.target.value);
+            }}
           >
             <option value="python">Python</option>
             <option value="node">Node</option>
@@ -343,7 +367,10 @@ export default function ChangeReview({ repos, api }) {
             aria-label="Assertion script"
             placeholder="Paste a standalone assertion script"
             value={script}
-            onChange={(e) => setScript(e.target.value)}
+            onChange={(e) => {
+              invalidateRuntime();
+              setScript(e.target.value);
+            }}
           />
           <button disabled={!base || !script.trim()} onClick={() => run(true)}>
             Run on both revisions

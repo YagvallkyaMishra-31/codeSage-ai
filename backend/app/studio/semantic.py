@@ -138,6 +138,10 @@ def rank(files, question, url, redact, pid, ai, warnings):
             score += 22
         if "/test" in "/" + p.lower() or name.startswith("test_"):
             score *= 0.38
+        if re.search(
+            r"(?:^|/)(?:benchmarks?|bench|examples?)/", p, re.I
+        ) and not terms.intersection({"benchmark", "bench", "example"}):
+            score *= 0.25
         if "@overload" in body or body.strip().endswith("..."):
             score *= 0.5
         scores[i] = score

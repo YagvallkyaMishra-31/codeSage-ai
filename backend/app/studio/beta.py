@@ -8,7 +8,7 @@ import sys
 
 from . import review_cli as cli
 
-VERSION = "0.2.1b1"
+VERSION = "0.2.1b2"
 FEEDBACK = (
     "https://github.com/YagvallkyaMishra-31/codeSage-ai/issues/new?template=beta.yml"
 )

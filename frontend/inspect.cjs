@@ -38,6 +38,18 @@ function endpoint(node) {
       line: line(node.getStart(file)),
     });
 }
+// Only ignore deliberate double-negation displays, never branches or nested predicates.
+const loggedCoercions = new Set();
+function unwrap(node) {
+  while (ts.isParenthesizedExpression(node)) node = node.expression;
+  return node;
+}
+function isNot(node) {
+  return (
+    ts.isPrefixUnaryExpression(node) &&
+    node.operator === ts.SyntaxKind.ExclamationToken
+  );
+}
 function walk(node, parent) {
   if (ts.isReturnStatement(node)) returns.push(line(node.getStart(file)));
   if (
@@ -59,6 +71,16 @@ function walk(node, parent) {
   if (ts.isImportDeclaration(node)) imports.push(node.moduleSpecifier.text);
   if (ts.isCallExpression(node)) {
     endpoint(node);
+    if (/^console\.(log|debug|info)$/.test(node.expression.getText(file))) {
+      for (const arg of node.arguments) {
+        const outer = unwrap(arg);
+        if (!isNot(outer)) continue;
+        const inner = unwrap(outer.operand);
+        if (!isNot(inner)) continue;
+        loggedCoercions.add(inner.operand.getStart(file));
+        loggedCoercions.add(unwrap(inner.operand).getStart(file));
+      }
+    }
     const callee = node.expression.getText(file).split(".").pop();
     if (callee === "require" && node.arguments[0]?.text)
       imports.push(node.arguments[0].text);
@@ -107,6 +129,9 @@ const semantic = syntax.length
   ? []
   : program
       .getSemanticDiagnostics(file)
+      .filter(
+        (d) => !([2872, 2873].includes(d.code) && loggedCoercions.has(d.start)),
+      )
       .filter((d) =>
         [2300, 2322, 2345, 2448, 2451, 2554, 2588, 1117, 2872, 2873].includes(
           d.code,

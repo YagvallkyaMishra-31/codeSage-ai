@@ -25,7 +25,7 @@ export default function PatchReview({ p, a, api, open, model }) {
       );
       update(result);
       setEdits(result.edits);
-      if (mode === "ai" && result.script) test(result.script);
+      if (mode === "ai" && result.script && !script.trim()) test(result.script);
     } catch (e) {
       fail(e.message);
     } finally {
@@ -124,6 +124,18 @@ export default function PatchReview({ p, a, api, open, model }) {
         )}
         {proposal && (
           <>
+            {proposal.origin === "rule-fallback" && (
+              <p role="status">
+                Local AI could not provide a usable edit. Showing a rule-based
+                proposal instead. Verify it before use.
+              </p>
+            )}
+            {proposal.origin === "model-assisted" && (
+              <p role="status">
+                Local AI used a rule-based suggestion. Review the diff and test
+                before running.
+              </p>
+            )}
             <div className="row">
               <strong>Git apply check passed · syntax checked</strong>
               <a
