@@ -1,0 +1,90 @@
+[
+  {
+    "repo": "AllenNeuralDynamics/contraqctor",
+    "rule": "B023",
+    "bad": [],
+    "fix": [],
+    "hit": false
+  },
+  {
+    "repo": "open-formulieren/open-forms",
+    "rule": "B023",
+    "bad": [],
+    "fix": [],
+    "hit": false
+  },
+  {
+    "repo": "freelawproject/courtlistener",
+    "rule": "B023",
+    "bad": [],
+    "fix": [],
+    "hit": false
+  },
+  {
+    "repo": "davidluzhiyun/COMPSCI304_Speech_Recognition",
+    "rule": "B023",
+    "bad": [],
+    "fix": [],
+    "hit": false
+  },
+  {
+    "repo": "mechmotum/cyipopt",
+    "rule": "B023",
+    "bad": [],
+    "fix": [],
+    "hit": false
+  },
+  {
+    "repo": "navedr/django-reusable",
+    "rule": "B023",
+    "bad": [],
+    "fix": [],
+    "hit": false
+  },
+  {
+    "repo": "koehlma/pygtkspellcheck",
+    "rule": "B023",
+    "bad": [],
+    "fix": [],
+    "hit": false
+  },
+  {
+    "repo": "lsst/utils",
+    "rule": "B023",
+    "bad": [],
+    "fix": [],
+    "hit": false
+  },
+  {
+    "repo": "mrkimhp949/vn_analyis_kim",
+    "rule": "F821",
+    "bad": [
+      {
+        "line": 342,
+        "rule": "F821"
+      }
+    ],
+    "fix": [],
+    "hit": true
+  },
+  {
+    "repo": "vibekernels/zstd",
+    "rule": "F821",
+    "bad": [
+      {
+        "line": 237,
+        "rule": "F821"
+      },
+      {
+        "line": 250,
+        "rule": "F821"
+      },
+      {
+        "line": 318,
+        "rule": "F821"
+      }
+    ],
+    "fix": [],
+    "hit": true
+  }
+]

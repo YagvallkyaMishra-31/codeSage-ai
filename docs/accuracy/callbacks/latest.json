@@ -1,0 +1,252 @@
+[
+  {
+    "repo": "AllenNeuralDynamics/contraqctor",
+    "rule": "B023",
+    "bad": [
+      {
+        "line": 116,
+        "rule": "B023"
+      }
+    ],
+    "fix": [],
+    "hit": true
+  },
+  {
+    "repo": "open-formulieren/open-forms",
+    "rule": "B023",
+    "bad": [
+      {
+        "line": 260,
+        "rule": "B023"
+      },
+      {
+        "line": 260,
+        "rule": "B023"
+      }
+    ],
+    "fix": [],
+    "hit": true
+  },
+  {
+    "repo": "freelawproject/courtlistener",
+    "rule": "B023",
+    "bad": [
+      {
+        "line": 197,
+        "rule": "B023"
+      },
+      {
+        "line": 203,
+        "rule": "B023"
+      },
+      {
+        "line": 313,
+        "rule": "B023"
+      },
+      {
+        "line": 315,
+        "rule": "B023"
+      },
+      {
+        "line": 316,
+        "rule": "B023"
+      },
+      {
+        "line": 319,
+        "rule": "B023"
+      },
+      {
+        "line": 435,
+        "rule": "B023"
+      },
+      {
+        "line": 435,
+        "rule": "B023"
+      },
+      {
+        "line": 589,
+        "rule": "B023"
+      },
+      {
+        "line": 589,
+        "rule": "B023"
+      }
+    ],
+    "fix": [
+      {
+        "line": 315,
+        "rule": "B023"
+      },
+      {
+        "line": 317,
+        "rule": "B023"
+      },
+      {
+        "line": 318,
+        "rule": "B023"
+      },
+      {
+        "line": 321,
+        "rule": "B023"
+      },
+      {
+        "line": 437,
+        "rule": "B023"
+      },
+      {
+        "line": 437,
+        "rule": "B023"
+      },
+      {
+        "line": 591,
+        "rule": "B023"
+      },
+      {
+        "line": 591,
+        "rule": "B023"
+      }
+    ],
+    "hit": true
+  },
+  {
+    "repo": "davidluzhiyun/COMPSCI304_Speech_Recognition",
+    "rule": "B023",
+    "bad": [
+      {
+        "line": 72,
+        "rule": "B023"
+      },
+      {
+        "line": 73,
+        "rule": "B023"
+      }
+    ],
+    "fix": [],
+    "hit": true
+  },
+  {
+    "repo": "mechmotum/cyipopt",
+    "rule": "B023",
+    "bad": [
+      {
+        "line": 161,
+        "rule": "B023"
+      }
+    ],
+    "fix": [],
+    "hit": true
+  },
+  {
+    "repo": "navedr/django-reusable",
+    "rule": "B023",
+    "bad": [
+      {
+        "line": 85,
+        "rule": "B023"
+      },
+      {
+        "line": 86,
+        "rule": "B023"
+      },
+      {
+        "line": 86,
+        "rule": "B023"
+      },
+      {
+        "line": 87,
+        "rule": "B023"
+      },
+      {
+        "line": 144,
+        "rule": "B023"
+      },
+      {
+        "line": 145,
+        "rule": "B023"
+      },
+      {
+        "line": 147,
+        "rule": "B023"
+      },
+      {
+        "line": 296,
+        "rule": "B023"
+      }
+    ],
+    "fix": [
+      {
+        "line": 85,
+        "rule": "B023"
+      },
+      {
+        "line": 86,
+        "rule": "B023"
+      },
+      {
+        "line": 86,
+        "rule": "B023"
+      },
+      {
+        "line": 87,
+        "rule": "B023"
+      }
+    ],
+    "hit": true
+  },
+  {
+    "repo": "koehlma/pygtkspellcheck",
+    "rule": "B023",
+    "bad": [
+      {
+        "line": 722,
+        "rule": "B023"
+      }
+    ],
+    "fix": [],
+    "hit": true
+  },
+  {
+    "repo": "lsst/utils",
+    "rule": "B023",
+    "bad": [
+      {
+        "line": 372,
+        "rule": "B023"
+      }
+    ],
+    "fix": [],
+    "hit": true
+  },
+  {
+    "repo": "mrkimhp949/vn_analyis_kim",
+    "rule": "F821",
+    "bad": [
+      {
+        "line": 342,
+        "rule": "F821"
+      }
+    ],
+    "fix": [],
+    "hit": true
+  },
+  {
+    "repo": "vibekernels/zstd",
+    "rule": "F821",
+    "bad": [
+      {
+        "line": 237,
+        "rule": "F821"
+      },
+      {
+        "line": 250,
+        "rule": "F821"
+      },
+      {
+        "line": 318,
+        "rule": "F821"
+      }
+    ],
+    "fix": [],
+    "hit": true
+  }
+]
