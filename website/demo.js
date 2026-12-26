@@ -127,3 +127,15 @@ el("copyCmd").onclick = async () => {
   }
 };
 reset(0);
+
+const install = el("cmd").textContent.trim().split("\n")[0];
+function betaCommand() {
+  el("cmd").textContent = [
+    install,
+    ...(el("includeJS").checked ? ["codesage setup-js"] : []),
+    "codesage beta",
+  ].join("\n");
+  el("copied").textContent = "";
+}
+el("includeJS").onchange = betaCommand;
+betaCommand();

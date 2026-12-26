@@ -50,8 +50,8 @@
           <span>AI</span></a
         >
         <nav aria-label="Main">
-          <a href="#demo">Live demo</a><a href="#how">How it works</a
-          ><a href="#install">Install</a
+          <a href="#demo">Live demo</a><a href="#feedback">Feedback</a
+          ><a href="#beta">Public beta</a
           ><a
             href="https://github.com/YagvallkyaMishra-31/codeSage-ai/tree/main/docs"
             >Docs ↗</a
@@ -69,8 +69,8 @@
         <section class="hero">
           <div class="wire left" aria-hidden="true"></div>
           <div class="wire right" aria-hidden="true"></div>
-          <a href="#install" class="release"
-            ><i></i> Open source <span>·</span> v0.2.0</a
+          <a href="#beta" class="release"
+            ><i></i> Public beta <span>·</span> Now open</a
           >
           <h1>Catch regressions<br /><em>before you merge.</em></h1>
           <p>
@@ -80,8 +80,8 @@
           <div class="actions">
             <a class="button primary" href="#demo"
               ><svg><use href="#play" /></svg>Try live demo</a
-            ><a class="button" href="#install"
-              ><svg><use href="#terminal" /></svg>Install CLI</a
+            ><a class="button" href="#beta"
+              ><svg><use href="#terminal" /></svg>Try your repo</a
             >
           </div>
         </section>
@@ -166,48 +166,100 @@
         >
       </section>
       <section class="wrap section" id="install">
-        <div class="eyebrow">Get started</div>
-        <h2>Run CodeSage your way</h2>
+        <div id="beta" class="eyebrow">Public beta · v0.2.1-beta.1</div>
+        <h2>Try it on your repository</h2>
         <div class="options">
           <div>
-            <h3>Local CLI</h3>
+            <h3>Check your latest commit</h3>
             <p>
-              Use Python 3.12, Git and uv. Run these commands in a project with
-              a main branch. For JavaScript or TypeScript, install Node 22 and
-              run <code>codesage setup-js</code> before reviewing.
+              Open a terminal in a Git repository with at least two commits.
+              Install
+              <a
+                class="textlink"
+                href="https://docs.astral.sh/uv/getting-started/installation/"
+                >uv ↗</a
+              >
+              first. No AI key or Docker required.
             </p>
+            <label class="betaChoice"
+              ><input type="checkbox" id="includeJS" /> Include JavaScript or
+              TypeScript (Node 22 + npm)</label
+            >
             <div class="command">
               <pre id="cmd">
-uv tool install "git+https://github.com/YagvallkyaMishra-31/codeSage-ai.git@69ee4082461a10df0e5d48e7b2458b065f68f4ef"
-codesage review --base main --head HEAD</pre
+uv tool install --python 3.12 "https://github.com/YagvallkyaMishra-31/codeSage-ai/releases/download/v0.2.1-beta.1/codesage_local_review-0.2.1b1-py3-none-any.whl"
+codesage beta</pre
               >
               <button id="copyCmd" aria-label="Copy CLI commands">
                 <svg><use href="#copy" /></svg>
               </button>
             </div>
             <p id="copied" role="status"></p>
+            <p>
+              Only committed changes are compared. To review your branch, run
+              <code>codesage beta --base origin/main</code> with your base
+              branch.
+            </p>
             <a
               class="textlink"
-              href="https://github.com/YagvallkyaMishra-31/codeSage-ai/blob/main/docs/change-review.md"
-              >CLI, Docker and MCP guide ↗</a
+              href="https://github.com/YagvallkyaMishra-31/codeSage-ai/blob/main/docs/beta.md"
+              >Setup help and exit codes ↗</a
             >
           </div>
           <div>
-            <h3>GitHub Actions</h3>
+            <h3>Review pull requests</h3>
             <p>
-              Add the workflow to your repository for automatic static reviews
-              on pull requests. No AI key, Docker or personal server required.
+              Run advisory checks on GitHub without installing anything on your
+              computer.
+            </p>
+            <ol>
+              <li>Download and review the pinned workflow.</li>
+              <li>Commit it as <code>.github/workflows/codesage.yml</code>.</li>
+              <li>
+                Open a non-draft PR and read the CodeSage summary under Actions.
+              </li>
+            </ol>
+            <a
+              class="button source"
+              href="https://github.com/YagvallkyaMishra-31/codeSage-ai/releases/download/v0.2.1-beta.1/codesage.yml"
+              ><svg><use href="#branch" /></svg>Download workflow</a
+            >
+            <p>
+              Standard public runners are free. For private repositories, check
+              your GitHub allowance or use the local CLI.
             </p>
             <a
               class="textlink"
-              href="https://github.com/YagvallkyaMishra-31/codeSage-ai/blob/main/docs/deployment.md"
-              >Set up GitHub Actions ↗</a
+              href="https://github.com/YagvallkyaMishra-31/codeSage-ai/releases/tag/v0.2.1-beta.1"
+              >All downloads and checksums ↗</a
             >
-            <p>
-              Standard hosted runners are free for public repositories. Check
-              your GitHub allowance for private projects.
-            </p>
           </div>
+        </div>
+        <div id="feedback">
+          <div class="eyebrow">Beta feedback</div>
+          <h3>Did the review help?</h3>
+          <p>
+            Tell us about a useful catch, a missed bug, a false alarm or a setup
+            problem. Include what you expected and what you saw.
+          </p>
+          <p>
+            <b>GitHub issues are public.</b> Use a made-up example. Leave out
+            private code, repository names, logs and credentials. Nothing is
+            sent automatically.
+          </p>
+          <a
+            class="button primary"
+            href="https://github.com/YagvallkyaMishra-31/codeSage-ai/issues/new?template=beta.yml"
+            >Share feedback on GitHub ↗</a
+          >
+          <p>
+            GitHub sign-in required. If the form does not load,
+            <a
+              class="textlink"
+              href="https://github.com/YagvallkyaMishra-31/codeSage-ai/issues/new?labels=public-beta&amp;title=%5BBeta%5D+&amp;body=Public+issue+%E2%80%94+remove+private+code%2C+credentials%2C+project+names+and+logs+before+submitting.%0A%0AVersion+and+platform%3A%0A%0AExpected%3A%0A%0AObserved%3A%0A%0AWould+you+use+it+again%3F"
+              >open a prefilled issue ↗</a
+            >.
+          </p>
         </div>
       </section>
     </main>

@@ -183,9 +183,12 @@ footer a:hover {
   height: 6.5%;
   top: 33.32%;
   left: 49.65%;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m3 12 6 6 12-13' fill='none' stroke='%23108764' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m3 12 6 6 12-13' fill='none' stroke='%23108764' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat center;
 }
-.right::after { transform: rotate(180deg); }
+.right::after {
+  transform: rotate(180deg);
+}
 .left {
   left: 0;
 }
@@ -626,5 +629,55 @@ footer.bar {
   }
   * {
     transition: none;
+  }
+}
+.betaChoice {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 18px 0 12px;
+}
+.betaChoice input {
+  accent-color: var(--green);
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+#install li {
+  margin-bottom: 10px;
+  overflow-wrap: anywhere;
+}
+#install ol {
+  padding-left: 22px;
+  color: #425851;
+}
+#install .button {
+  width: fit-content;
+}
+#feedback {
+  border: 1px solid #c2e6d6;
+  background: #eff9f3;
+  border-radius: 18px;
+  margin-top: 42px;
+  padding: clamp(20px, 4vw, 45px);
+  scroll-margin-top: 28px;
+}
+#feedback p {
+  max-width: 750px;
+}
+#feedback h3 {
+  font-size: 30px;
+  margin-top: 8px;
+}
+#beta {
+  scroll-margin-top: 30px;
+}
+@media (max-width: 400px) {
+  .actions .button {
+    padding: 11px 9px;
+    gap: 6px;
+    font-size: 13px;
   }
 }
