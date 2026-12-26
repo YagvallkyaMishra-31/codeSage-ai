@@ -187,3 +187,25 @@ class AsyncRepair(unittest.TestCase):
         code = "import time, asyncio\nasync def f():\n    time.sleep(\n        30\n    ) # retry"
         self.assertEqual(delay_edit(code, 3), "    await asyncio.sleep(")
         self.assertIsNone(delay_edit(code.replace(" # retry", "; other()"), 3))
+
+
+class ClosureTests(unittest.TestCase):
+    def test_deferred_callbacks(self):
+        self.assertIn(
+            "B023",
+            check("def build(items):\n    return [lambda: item for item in items]"),
+        )
+        self.assertNotIn(
+            "B023",
+            check(
+                "def build(items):\n    return [lambda item=item: item for item in items]"
+            ),
+        )
+
+    def test_immediate_callback(self):
+        self.assertNotIn(
+            "B023",
+            check(
+                "def f(groups):\n    for group in groups:\n        sorted(group, key=lambda x: x * len(group))"
+            ),
+        )

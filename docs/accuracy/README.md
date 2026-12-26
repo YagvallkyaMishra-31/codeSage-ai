@@ -35,3 +35,5 @@ python history_check.py /tmp/history.json --include-dependencies
 First use downloads public source archives and files into data/accuracy. Omit --include-dependencies to test only the affected files. For comparisons use separate checkouts at the commits above with frontend dependencies installed, copying the current history_check.py into each backend. Compare archive hashes and site lists before comparing totals. Raw results include revision IDs and line numbers.
 
 See also the [real blocking sleep patch benchmark](delays/README.md).
+
+[Ten historical callback and undefined-name file pairs](callbacks/README.md) compare the previous scanner with the B023 candidate.

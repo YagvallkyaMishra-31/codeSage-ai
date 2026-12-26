@@ -101,6 +101,18 @@ def python_info(code, path="", metadata=None):
                 )
             )
     for d in ruff(code):
+        if d["code"] == "B023":
+            issues.append(
+                finding(
+                    d["location"]["row"],
+                    d["message"],
+                    "Bind the current value with a function factory or functools.partial before storing the callback.",
+                    "B023",
+                    reason="If the callback runs after another iteration, it may read the latest binding instead of the value from its own iteration.",
+                    test="Create callbacks for two different inputs. Invoke both after the loop and check each receives its own input.",
+                )
+            )
+            continue
         tips = {
             "F821": "Check spelling and import or define the symbol before use.",
             "F823": "Initialize the local variable on every path before reading it.",
@@ -397,7 +409,7 @@ def ruff(code):
             "--no-cache",
             "--output-format=json",
             "--target-version=py313",
-            "--select=F821,F823,F706,B012,B016",
+            "--select=F821,F823,F706,B012,B016,B023",
             "-",
         ],
         input=code,

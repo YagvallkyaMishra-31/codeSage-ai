@@ -86,7 +86,12 @@ def findings(tree, renames):
         for issue in f["issues"]:
             n = issue["line"]
             text = lines[n - 1].strip() if 0 < n <= len(lines) else ""
-            key = (renames.get(path, path), issue["rule"], issue["title"], text)
+            scope = tuple(
+                s["name"]
+                for s in f.get("symbols", [])
+                if s["line"] <= n <= s.get("end", s["line"])
+            )
+            key = (renames.get(path, path), scope, issue["rule"], issue["title"], text)
             result[key].append(dict(path=path, **issue))
     return result
 

@@ -1,0 +1,132 @@
+[
+  {
+    "repo": "AllenNeuralDynamics/contraqctor",
+    "bad": "094e0817a26cd014a70dbb758949495072b95329",
+    "fix": "e9b4c14a505480e9820f0d55d310f9bd5aa462f5",
+    "path": "src/aind_behavior_core_analysis/harp.py",
+    "rule": "B023",
+    "fix_hash": "d5fffd84e6b5a3964cf886b1ddc1a8192ab575a6ac449ec0fe3b97c805389c66",
+    "bad_hash": "c821ea5dee3ab46325fa7b3a0185c1bd27ca27129e37c89c3f1880f4e4e8e68e",
+    "window": [
+      113,
+      121
+    ]
+  },
+  {
+    "repo": "open-formulieren/open-forms",
+    "bad": "6a05bf119292c5ccd9f392a378e020cfbbb621e6",
+    "fix": "fa3a17920c55ff71000aefd7f01acbea57c15858",
+    "path": "src/openforms/submissions/attachments.py",
+    "rule": "B023",
+    "bad_hash": "c0e8b72df2458bd54858320ee595c96c09cc679daec9a00f883a7a708ceddf75",
+    "fix_hash": "1acc06712353307b01098be4a4fc00a871bf46d9682495657f04b874c056c0d7",
+    "window": [
+      257,
+      263
+    ]
+  },
+  {
+    "repo": "freelawproject/courtlistener",
+    "bad": "180727a89ef08855f3ff4b68846e42dabe2fcdb0",
+    "fix": "b1f2d137eb41d1c96ab1ea93ebdfd076e840ed94",
+    "path": "cl/lib/es_signal_processor.py",
+    "rule": "B023",
+    "bad_hash": "c6dea6018c997f21f2b82f1f38d0d33c218195fd2e1a1fcf6431b7948a433f37",
+    "fix_hash": "50c8ffda71a826506eb00a1961d691a6e31e74ab1c87fc62bb40118d6a88e5ac",
+    "window": [
+      191,
+      211
+    ]
+  },
+  {
+    "repo": "davidluzhiyun/COMPSCI304_Speech_Recognition",
+    "bad": "d3bbed30aa026c6a85a8580ce57df7f567f947fc",
+    "fix": "4523519eb490c8545a28594fa909af0128e0a8cc",
+    "path": "Project3/hmm.py",
+    "rule": "B023",
+    "bad_hash": "4d2e6395075d56d4295e9ca8161b5c0b58572a003237f7ae5685b04073b6127d",
+    "fix_hash": "e45eb15a70b78a9c1c27ddf0cb24401deab1a12c852fa395035d8a6f1299e9d1",
+    "window": [
+      68,
+      78
+    ]
+  },
+  {
+    "repo": "mechmotum/cyipopt",
+    "bad": "619b1d241bfd6803d22e25c00a971c6305ec2cdc",
+    "fix": "3b2b273e5fa647dd4be2b7661182733c5ba8425b",
+    "path": "cyipopt/scipy_interface.py",
+    "rule": "B023",
+    "bad_hash": "29b270597a887e49d2cbe718b872420ecdeebefd63a6cb25def625327e70f12d",
+    "fix_hash": "b1a7c53f6edbfcd6bbf246b7c6efa8ac21bcd02da5e168e9b3e7f9e555d1b555",
+    "window": [
+      157,
+      166
+    ]
+  },
+  {
+    "repo": "navedr/django-reusable",
+    "bad": "08bab554b6cb0835bf9193795236952c65fe8f9b",
+    "fix": "6e4fe10768db293f56aed2ad9f590733931706aa",
+    "path": "django_reusable/admin_mixins.py",
+    "rule": "B023",
+    "bad_hash": "1810ec885cdd33830db5e5891822dcf6d581d15e2a67aef2404bd7ac04bf7f86",
+    "fix_hash": "9d50194dfee22bba75ace1130a23e9a0538482aa5f788beff10c35d161a718d4",
+    "window": [
+      289,
+      305
+    ]
+  },
+  {
+    "repo": "koehlma/pygtkspellcheck",
+    "bad": "a84988d92a4066961f2811a32309bfddc9c3ec85",
+    "fix": "690488e93a76187dc3a7777ad77f36fa9d857831",
+    "path": "src/gtkspellcheck/spellcheck.py",
+    "rule": "B023",
+    "fix_hash": "3c304821d481cef367652017b7e3811c976baa71d69ff948bb4b4914a83b7285",
+    "bad_hash": "d7a931c049b3afd89644a26369a0bbfdd8b6f41aeba305a8a2318ac26bbfd027",
+    "window": [
+      718,
+      728
+    ]
+  },
+  {
+    "repo": "lsst/utils",
+    "fix": "1b24a7847d82b2dc22f8a3a611dc033c128a5daf",
+    "bad": "4b479e1fae4e9aa5629d54c9cde74fddb71c817d",
+    "path": "python/lsst/utils/tests.py",
+    "rule": "B023",
+    "bad_hash": "6cb5d95926b2620906f57b3ea0320338fc95d2c312c8221be1d9e110985cc9ca",
+    "fix_hash": "7a71d6e0e3284574c26e11d5f0ba606555cd4d001e15ef506df812c68b7e9bd2",
+    "window": [
+      367,
+      377
+    ]
+  },
+  {
+    "repo": "mrkimhp949/vn_analyis_kim",
+    "bad": "6092516319570f100c9cabb1dcd74bb666cb3e11",
+    "fix": "b23dd9ccbc54b4ef1e6cb49890dd27c421215c67",
+    "path": "ml_pipeline/model_trainer.py",
+    "rule": "F821",
+    "bad_hash": "d8fa231ada6003ecdc044b5f2197df9e4288c8b4373baa645ff00da393189894",
+    "fix_hash": "ed8ea0b31db7bd7d58dbfffa84d0be4c351443fba8d519cf0d4c057b8b0a2dd4",
+    "window": [
+      342,
+      352
+    ]
+  },
+  {
+    "repo": "vibekernels/zstd",
+    "bad": "442fa2f2d5c6f512538d7208b25563f35d16ec04",
+    "fix": "c72eea13bff1e3c1c68e9428a69b0399ff10e91d",
+    "path": "tests/automated_benchmarking.py",
+    "rule": "F821",
+    "fix_hash": "56bd216a938c635c6fdf086d43990e0315152fa9f73056e6f12fd67bce7fde51",
+    "bad_hash": "3f6848838d4a7046d8e46ddbe61860702213a6a073f5c3e33d6bc487f1a10ebd",
+    "window": [
+      315,
+      324
+    ]
+  }
+]
